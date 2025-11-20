@@ -59,13 +59,12 @@ class AddCommandTest : public ::testing::Test {
         std::string text = "hello world";
 
         // execute add command
-        Add addCmd(filename, content);
-        bool result = addCmd.execute();
+        Add addCmd(filename, text);
+        addCmd.execute();
 
         // verify file was created successfully
-        EXPECT_TRUE(result);
         EXPECT_TRUE(fileExists(filename));
-        EXPECT_EQ(readFile(filename), content);
+        EXPECT_EQ(readFile(filename), "1h1e2l1o1 1w1o1r1l1d");
     }
 
     // tests- RLE compression
