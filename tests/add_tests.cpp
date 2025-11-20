@@ -12,7 +12,7 @@ class AddCommandTest : public ::testing::Test {
         // this directory is going to have all the test files while testing
         std::string test_dir;
 
-        // setup - runs before each test. creates temp dir for test files and sets env variable
+        // runs before each test. creates temp dir for test files and sets env variable
         void SetUp() override {
             test_dir = "test_compression_dir";
 
@@ -27,8 +27,8 @@ class AddCommandTest : public ::testing::Test {
             #endif
         }
 
-        // cleanup - runs after each test. removes test directory and files in it for cleanup
-        void CleanUp() override {
+        // runs after each test. removes test directory and files in it for cleanup
+        void TearDown() override {
             std::filesystem::remove_all(test_dir);
         }
 
