@@ -1,7 +1,7 @@
 #ifndef ADD_H
 #define ADD_H
 
-#include "src/interfaces/command.h"
+#include "../../interfaces/command.h"
 #include <string>
 
 class Add : public ICommand {
