@@ -1,3 +1,11 @@
+#include "app.h"
+#include "imenu.h"
+#include "icommand.h"
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <map>
 class App {
     private:
         IMenu* menu;
@@ -8,14 +16,14 @@ class App {
 
         void run() {
             while (true) {
-                int task = menu->nextCommand();
+                std::vector<std::string> task = menu->nextCommand();
 
                 try {
                     commands[task]->execute();
                 }
                 // if there is any type of exeption
                 catch(...){
-                    menu->displayError();
+                    menu->displayError("sorry, can't do it");
                 }
             }
         }
