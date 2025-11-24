@@ -1,12 +1,11 @@
 #ifndef APP_H
 #define APP_H
-
-#include "imenu.h"     // עבור המחלקה IMenu
-#include "icommand.h"  // עבור הממשק ICommand
+#include "IMenu.h"     
+#include "command.h" 
 #include <map>
 #include <string>
 #include <vector>
-#include <memory>      // עבור std::unique_ptr אם נשתמש בו ב-App
+#include <memory>    
 
 class App {
 private:

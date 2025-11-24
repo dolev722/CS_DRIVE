@@ -4,9 +4,11 @@
 #define SEARCH_H
 
 class Search :public ICommand{
+    private:
+        std::string filecontext;
     public:
-    Search() = default;
-    void execute() override;
+        Search(std::string filecontext);
+        void execute() override;
     
 };
 #endif // SEARCH_H

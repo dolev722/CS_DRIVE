@@ -6,11 +6,9 @@
 #include <cstdlib>
 #include <stdexcept>
 
-namespace fs = std::filesystem;
-
-Search::Search(const std::string& content_to_search)
-    : content_to_search(content_to_search) {
+Search::Search(const std::string& filecontext)
+    : filecontext(filecontext) {
 }
 void execute() {
-    
+    std::cout << "applay search"<< std::endl; 
 }

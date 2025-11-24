@@ -1,6 +1,5 @@
 #ifndef IMENU_H
 #define IMENU_H
-
 #include <string>
 #include <vector>
 #include <iostream>
@@ -14,9 +13,9 @@ private:
 public:
     //defultive constructor
     IMenu() = default; 
-    // read input from the user
-    std::vector<std::string> nextCommand();
+    // read input from the user and return it 
+    std::string nextCommand();
     //what to do in case of error, get string to display
-    void IMenu::displayError(const std::string& message) const;
-}
+    void displayError(const std::string& message) const;
+};
 #endif // IMENU_H

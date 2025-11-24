@@ -1,17 +1,25 @@
-#include "imenu.h"
+#include "IMenu.h"
 #include <sstream> 
+#include <iostream>
+#include <string>
+#include <fstream>
+#include <filesystem>
+#include <cstdlib>
 
+// print the menu
 void IMenu::displayMenu() const{
-    //std::cout << "\n";
+    std::cout << "menu"<< std::endl; 
 }
 void IMenu::displayError(const std::string& message) const {
-    //std::cout << "\n";
+    std::cout << message << std::endl;
 }
 
-std::vector<std::string> IMenu::nextCommand() {
+std::string IMenu::nextCommand() {
     // print the menu
     displayMenu();
     // read the input from the user - the command
-    return {};
+    std::string input;
+    std::cin >> input;
+    return input; // temporary string
     
 }
