@@ -6,9 +6,8 @@
 #include <cstdlib>
 #include <stdexcept>
 
-Search::Search(const std::string& filecontext)
-    : filecontext(filecontext) {
+Search::Search(const std::string& filecontext) : filecontext(filecontext) {
 }
-void execute() {
+void Search::execute() {
     std::cout << "applay search"<< std::endl; 
 }

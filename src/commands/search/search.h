@@ -1,4 +1,4 @@
-#include "../../interfaces/command.h"
+#include "../../app_fields/command.h"
 #include <string>
 #ifndef SEARCH_H
 #define SEARCH_H
@@ -7,7 +7,8 @@ class Search :public ICommand{
     private:
         std::string filecontext;
     public:
-        Search(std::string filecontext);
+        Search(const std::string& filecontext);
+        Search() = default;
         void execute() override;
     
 };

@@ -8,10 +8,10 @@
 
 // print the menu
 void IMenu::displayMenu() const{
-    std::cout << "menu"<< std::endl; 
+    //std::cout << "menu"<< std::endl; 
 }
 void IMenu::displayError(const std::string& message) const {
-    std::cout << message << std::endl;
+    //std::cout << message << std::endl;
 }
 
 std::string IMenu::nextCommand() {
