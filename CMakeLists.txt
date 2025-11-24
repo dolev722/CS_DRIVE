@@ -13,6 +13,24 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(googletest)
 
+add_executable(app_runner
+    src/main.cpp
+    src/app/app.cpp
+    
+    src/app_fields/IMenu.cpp
+    src/commands/add/add.cpp
+    src/commands/get/get.cpp
+    src/commands/search/search.cpp
+)
+target_include_directories(app_runner PUBLIC 
+    src
+    src/app
+    src/app_fields
+    src/commands/add
+    src/commands/get
+    src/commands/search
+)
+
 enable_testing()
 
 # build Add command tests
