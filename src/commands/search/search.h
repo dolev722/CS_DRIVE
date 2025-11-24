@@ -5,6 +5,7 @@
 
 class Search :public ICommand{
     public:
+    Search() = default;
     void execute() override;
     
 };
