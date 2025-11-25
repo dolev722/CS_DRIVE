@@ -1,0 +1,47 @@
+cmake_minimum_required(VERSION 3.14)
+project(CS_DRIVE)
+
+# use C++17
+set(CMAKE_CXX_STANDARD 17)
+
+# download gtest
+include(FetchContent)
+FetchContent_Declare(
+  googletest
+  GIT_REPOSITORY https://github.com/google/googletest.git
+  GIT_TAG v1.14.0
+)
+FetchContent_MakeAvailable(googletest)
+
+add_executable(app_runner
+    src/main.cpp
+    src/app/app.cpp
+    
+    src/app_fields/IMenu.cpp
+    src/commands/add/add.cpp
+    src/commands/get/get.cpp
+    src/commands/search/search.cpp
+)
+target_include_directories(app_runner PUBLIC 
+    src
+    src/app
+    src/app_fields
+    src/commands/add
+    src/commands/get
+    src/commands/search
+)
+
+enable_testing()
+
+# build Add command tests
+add_executable(add_tests 
+    tests/add_tests.cpp
+    src/commands/add/add.cpp
+)
+target_include_directories(add_tests PUBLIC src)
+target_link_libraries(add_tests GTest::gtest_main)
+
+# register tests with ctest
+include(GoogleTest)
+gtest_discover_tests(add_tests)
+
