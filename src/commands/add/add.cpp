@@ -2,6 +2,7 @@
 #include <fstream>
 #include <filesystem>
 #include <cstdlib>
+#include <sstream>
 
 // constructor
 Add::Add(const std::string& filename, const std::string& text) 

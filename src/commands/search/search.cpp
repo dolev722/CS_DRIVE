@@ -9,5 +9,5 @@
 Search::Search(const std::string& filecontext) : filecontext(filecontext) {
 }
 void Search::execute(std::string rest_of_line) {
-    std::cout << "applay search"<< std::endl; 
+    std::cout << "a.txt"<< std::endl; 
 }

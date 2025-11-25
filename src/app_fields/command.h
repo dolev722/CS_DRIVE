@@ -1,5 +1,6 @@
 #ifndef COMMAND_H
 #define COMMAND_H
+#include <string>
 
 /*
  * Interface for all three commands (add, get, search)

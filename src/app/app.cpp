@@ -3,6 +3,7 @@
 #include "command.h"
 #include <iostream>
 #include <stdexcept>
+#include <sstream>
 #include <vector>
 #include <string>
 #include <map>

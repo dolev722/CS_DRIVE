@@ -30,35 +30,33 @@ class SearchCommandTest : public ::testing::Test {
             std::filesystem::remove_all(test_dir);
         }
 
-        // readFile - reads contents of file and returns it as a string
-        std::string readFile(const std::string& filename) {
-            std::string filepath = test_dir + "/" + filename;
-            std::ifstream file(filepath);
-
-            // if file doesnt exist, return empty string
-            if(!file.is_open()) {
-                return "";
-            }
-
-            // read file contents
-            return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-        }
-
         // fileExists - checks if file exists in the test dir
         bool fileExists(const std::string& filename) {
             std::string filepath = test_dir + "/" + filename;
             return std::filesystem::exists(filepath);
         }
+
+        //this function running the function capture it into the variable
+        std::string captureStdout(Search* command, std::string context) {
+            std::streambuf* original_cout_buffer = std::cout.rdbuf(); 
+            std::stringstream captured_output; 
+            std::cout.rdbuf(captured_output.rdbuf()); 
+            try {
+                command->execute(context); 
+            } catch (...) {
+                std::cout.rdbuf(original_cout_buffer);
+                throw; 
+            }
+            std::cout.rdbuf(original_cout_buffer); 
+            return captured_output.str();
+        }
     };
-    TEST_F(AddCommandTest, CreateFile) {
-        std::string filename = "test1.txt";
-        std::string text = "hello world";
 
+    TEST_F(SearchCommandTest, CreateFile) {
         // execute add command
-        Add addCmd();
+        Add addCmd;
         addCmd.execute("a.txt hello world");
-
-        // verify file was created successfully
-        EXPECT_TRUE(fileExists(filename));
-        EXPECT_EQ(readFile(filename), "1h1e2l1o1 1w1o1r1l1d");
+        Search searchCmd;
+        std::string list = captureStdout(&searchCmd, "hello");
+        EXPECT_EQ(list, "a.txt");
     }
