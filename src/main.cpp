@@ -12,8 +12,8 @@
 int main() {
     std::map<std::string, ICommand*> commands;
     //"add", "search" is the expected input of the user for this command
-    //ICommand* add = new Add();
-    //commands["add"] = add;
+    ICommand* add = new Add();
+    commands["add"] = add;
     ICommand* search = new Search();
     commands["search"] = search;
     IMenu menu;
