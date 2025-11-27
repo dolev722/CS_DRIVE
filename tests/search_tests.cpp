@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include "../src/commands/search/search.h"
 #include "../src/commands/add/add.h"
+#include "../src/commands/get/get.h"
 #include <filesystem>
 #include <fstream>
 #include <sstream>

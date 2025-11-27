@@ -4,6 +4,8 @@
 #include <cstdlib>
 #include <sstream>
 
+namespace fs = std::filesystem;
+
 // constructor
 Add::Add(const std::string& filename, const std::string& text) 
     : filename(filename), text(text) {
@@ -39,19 +41,27 @@ std::string Add::compressRLE(const std::string& input) {
     compressed += std::to_string(count) + curr_char;
     return compressed;
 }
-
-// get compression directory from env variable
-std::string Add::getCompressionDir() {
-    // get env variable
+std::string Add::getCompressionDir(){
     const char* dir = std::getenv("COMPRESSION_DIR");
+    if (dir != nullptr) return std::string(dir);
 
-    // return directory path or current dir if environment variable not set
-    if (dir != nullptr) {
-        return std::string(dir);
-    } else {
-        return ".";
-    }
+    // fallback
+    return "/app/storage";
 }
+/*
+    std::string Add::getCompressionDir() {
+        // get env variable
+        const char* dir = std::getenv("COMPRESSION_DIR");
+
+        // return directory path or current dir if environment variable not set
+        if (dir != nullptr) {
+            return std::string(dir);
+        } else {
+            return ".";
+        }
+    }
+*/
+
 
 // execute method implementation
 void Add::execute(std::string rest_of_line) {

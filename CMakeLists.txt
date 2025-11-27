@@ -42,6 +42,7 @@ target_include_directories(search_tests PUBLIC
     src/commands/add
     src/commands/get
     src/commands/search
+
 )
 target_link_libraries(search_tests GTest::gtest_main)
 
