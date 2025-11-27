@@ -11,7 +11,6 @@ Add::Add(const std::string& filename, const std::string& text)
     : filename(filename), text(text) {
 }
 
-
 std::string Add::compressRLE(const std::string& input) {
     // edge case - empty string
     if (input.empty()) {
@@ -41,14 +40,7 @@ std::string Add::compressRLE(const std::string& input) {
     compressed += std::to_string(count) + curr_char;
     return compressed;
 }
-std::string Add::getCompressionDir(){
-    const char* dir = std::getenv("COMPRESSION_DIR");
-    if (dir != nullptr) return std::string(dir);
 
-    // fallback
-    return "/app/storage";
-}
-/*
     std::string Add::getCompressionDir() {
         // get env variable
         const char* dir = std::getenv("COMPRESSION_DIR");
@@ -60,8 +52,6 @@ std::string Add::getCompressionDir(){
             return ".";
         }
     }
-*/
-
 
 // execute method implementation
 void Add::execute(std::string rest_of_line) {
