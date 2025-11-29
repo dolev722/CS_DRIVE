@@ -1,0 +1,8 @@
+version: '3.8'
+
+services:
+  cs_drive:
+    build: .
+    volumes:
+      # map host src/compressed_files to container /app/compressed_files to make sure files persist even after container is closed
+      - ./src/compressed_files:/app/compressed_files
