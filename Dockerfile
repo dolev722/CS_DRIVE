@@ -14,5 +14,12 @@ COPY . .
 # build project
 RUN mkdir build && cd build && cmake .. && cmake --build .
 
+# set compression directory environment variable
+# this points to where compressed files will be stored inside the container
+ENV COMPRESSION_DIR=/app/compressed_files
+
+# create the directory inside the container (required for volume mount)
+RUN mkdir -p /app/compressed_files
+
 # run tests
 CMD ["./build/add_tests"]

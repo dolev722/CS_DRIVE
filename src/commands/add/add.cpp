@@ -54,12 +54,17 @@ std::string Add::getCompressionDir() {
 
 // execute method implementation
 void Add::execute() {
-    // compress text
-    std::string compressed_text = compressRLE(text);
-
     // get directory and construct full path
     std::string dir = getCompressionDir();
     std::string filepath = dir + "/" + filename;
+
+    // check if file already exists - if so, this is an invalid command, return early
+    if (std::filesystem::exists(filepath)) {
+        return;
+    }
+
+    // compress text
+    std::string compressed_text = compressRLE(text);
 
     // write compressed text to file
     std::ofstream file(filepath);
