@@ -6,10 +6,14 @@
 class Search :public ICommand{
     private:
         std::string filecontext;
+        std::string getCompressionDir();
+        std::string readFile(const std::string& filename);
+        std::string decompress(std::string text);
+
     public:
         Search(const std::string& filecontext);
         Search() = default;
-        void execute() override;
+        void execute(std::string rest_of_line) override;
     
 };
 #endif // SEARCH_H

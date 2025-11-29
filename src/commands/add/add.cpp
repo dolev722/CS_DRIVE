@@ -2,12 +2,14 @@
 #include <fstream>
 #include <filesystem>
 #include <cstdlib>
+#include <sstream>
+
+namespace fs = std::filesystem;
 
 // constructor
 Add::Add(const std::string& filename, const std::string& text) 
     : filename(filename), text(text) {
 }
-
 
 std::string Add::compressRLE(const std::string& input) {
     // edge case - empty string
@@ -39,21 +41,29 @@ std::string Add::compressRLE(const std::string& input) {
     return compressed;
 }
 
-// get compression directory from env variable
-std::string Add::getCompressionDir() {
-    // get env variable
-    const char* dir = std::getenv("COMPRESSION_DIR");
+    std::string Add::getCompressionDir() {
+        // get env variable
+        const char* dir = std::getenv("COMPRESSION_DIR");
 
-    // return directory path or current dir if environment variable not set
-    if (dir != nullptr) {
-        return std::string(dir);
-    } else {
-        return ".";
+        // return directory path or current dir if environment variable not set
+        if (dir != nullptr) {
+            return std::string(dir);
+        } else {
+            return ".";
+        }
     }
-}
 
 // execute method implementation
-void Add::execute() {
+void Add::execute(std::string rest_of_line) {
+    std::stringstream ss(rest_of_line); 
+    if (!(ss >> filename)) {
+        return; 
+    }
+
+    std::getline(ss >> std::ws, text);
+    // compress text
+    std::string compressed_text = compressRLE(text);
+
     // get directory and construct full path
     std::string dir = getCompressionDir();
     std::string filepath = dir + "/" + filename;

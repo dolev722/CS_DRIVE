@@ -1,6 +1,183 @@
 #include <gtest/gtest.h>
 #include "../src/commands/search/search.h"
+#include "../src/commands/add/add.h"
+#include "../src/commands/get/get.h"
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <cstdlib>
+
+class SearchCommandTest : public ::testing::Test {
+    protected:
+        // this directory is going to have all the test files while testing
+        std::string test_dir;
+
+        // runs before each test. creates temp dir for test files and sets env variable
+        void SetUp() override {
+            test_dir = "test_compression_dir";
+
+            // create testing directory
+            std::filesystem::create_directories(test_dir);
+
+            #ifdef _WIN32
+                _putenv_s("COMPRESSION_DIR", test_dir.c_str());
+            #else
+                setenv("COMPRESSION_DIR", test_dir.c_str(), 1);
+            #endif
+        }
+
+        // runs after each test. removes test directory and files in it for cleanup
+        void TearDown() override {
+            std::filesystem::remove_all(test_dir);
+        }
+
+        // fileExists - checks if file exists in the test dir
+        bool fileExists(const std::string& filename) {
+            std::string filepath = test_dir + "/" + filename;
+            return std::filesystem::exists(filepath);
+        }
+
+        //this function running the function capture it into the variable
+        std::string captureStdout(Search* command, std::string context) {
+            std::streambuf* original_cout_buffer = std::cout.rdbuf(); 
+            std::stringstream captured_output; 
+            std::cout.rdbuf(captured_output.rdbuf()); 
+            try {
+                command->execute(context); 
+            } catch (...) {
+                std::cout.rdbuf(original_cout_buffer);
+                throw; 
+            }
+            std::cout.rdbuf(original_cout_buffer); 
+            return captured_output.str();
+        }
+    };
+    // 0 
+    TEST_F(SearchCommandTest, emptyDirectory) {
+        Add addCmd;
+        Search searchCmd;
+
+        EXPECT_EQ(captureStdout(&searchCmd, "a"), "");
+        EXPECT_EQ(captureStdout(&searchCmd, "a.txt"), "");
+        EXPECT_EQ(captureStdout(&searchCmd, "1"), "");
+    }
+
+    // 1 
+    TEST_F(SearchCommandTest, notExist) {
+        Add addCmd;
+        Search searchCmd;
+        addCmd.execute("a.txt hello world");
+        addCmd.execute("b.txt hi");
+
+        EXPECT_EQ(captureStdout(&searchCmd, "pk"), "");
+        EXPECT_EQ(captureStdout(&searchCmd, "pl"), "");
+        EXPECT_EQ(captureStdout(&searchCmd, "h"), "a.txt b.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "el"), "a.txt");
+    }
+
+    // 2
+    TEST_F(SearchCommandTest, longString) {
+        Add addCmd;
+        Search searchCmd;
+        addCmd.execute("a.txt aaaaabbbccc");
+        addCmd.execute("b.txt ddddeeeef");
+        
+        EXPECT_EQ(captureStdout(&searchCmd, "aab"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "bbb"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "ccc"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "ddd"), "b.txt");
+    }
+
+    // 3
+    TEST_F(SearchCommandTest, searchWhitespace) {
+        Add addCmd;
+        Search searchCmd;
+        addCmd.execute("a.txt ab cd");
+        addCmd.execute("b.txt ab");
+        addCmd.execute("c.txt  ");
+        addCmd.execute("d.txt  a");
+
+        EXPECT_EQ(captureStdout(&searchCmd, "ab "), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, " cd"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, " "), "a.txt c.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, " a"), "d.txt");
+    }
+
+    // 4
+    TEST_F(SearchCommandTest, searchEmptyString) {
+        Add addCmd;
+        Search searchCmd;
+        addCmd.execute("a.txt abc");
+        addCmd.execute("b.txt  ");
+        addCmd.execute("c.txt ");
+        EXPECT_EQ(captureStdout(&searchCmd, ""), "");
+        EXPECT_EQ(captureStdout(&searchCmd, "a"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "b"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "c"), "a.txt");
+    }
+
+    // 5
+    TEST_F(SearchCommandTest, singleChar) {
+        Add addCmd;
+        Search searchCmd;
+        addCmd.execute("a.txt a");
+        EXPECT_EQ(captureStdout(&searchCmd, "a"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "ab"), "");
+        EXPECT_EQ(captureStdout(&searchCmd, " "), "");
+    }
+
+    // 6
+    TEST_F(SearchCommandTest, differentSituations1) {
+        Add addCmd;
+        Search searchCmd;
+        addCmd.execute("a.txt abc def");
+        EXPECT_EQ(captureStdout(&searchCmd, "ab"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "ef"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "de"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "bc d"), "a.txt");
+    }
+
+    // 7
+    TEST_F(SearchCommandTest, differentSituations2) {
+        Add addCmd;
+        Search searchCmd;
+        addCmd.execute("a.txt boker tov targil 2");
+        EXPECT_EQ(captureStdout(&searchCmd, "2"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, " 2"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "l 2"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "boke"), "a.txt");
+    }
+
+    // 8
+    TEST_F(SearchCommandTest, moreThenOneResult) {
+        Add addCmd;
+        Search searchCmd;
+        addCmd.execute("a.txt abc def ghij");
+        addCmd.execute("b.txt hi shalom");
+        EXPECT_EQ(captureStdout(&searchCmd, "hi"), "a.txt b.txt");
+        addCmd.execute("c.txt hi");
+        EXPECT_EQ(captureStdout(&searchCmd, "hi"), "a.txt b.txt c.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, " "), "a.txt b.txt");
+    }
+
+    // 9
+    TEST_F(SearchCommandTest, emptyFile) {
+        Add addCmd;
+        Search searchCmd;
+        addCmd.execute("a.txt ");
+        EXPECT_EQ(captureStdout(&searchCmd, "hi"), "");
+        EXPECT_EQ(captureStdout(&searchCmd, "a.txt"), "");
+        EXPECT_EQ(captureStdout(&searchCmd, ""), "");
+    }
+
+    // 10
+    TEST_F(SearchCommandTest, specialChar) {
+        Add addCmd;
+        Search searchCmd;
+        addCmd.execute("a.txt a@bc");
+        addCmd.execute("b.txt a.bc");
+        EXPECT_EQ(captureStdout(&searchCmd, "a."), "b.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "@"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "ab"), "");
+    }
+    

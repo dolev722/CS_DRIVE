@@ -16,7 +16,6 @@ FetchContent_MakeAvailable(googletest)
 add_executable(app_runner
     src/main.cpp
     src/app/app.cpp
-    
     src/app_fields/IMenu.cpp
     src/commands/add/add.cpp
     src/commands/get/get.cpp
@@ -30,7 +29,26 @@ target_include_directories(app_runner PUBLIC
     src/commands/get
     src/commands/search
 )
+add_executable(search_tests 
+    tests/search_tests.cpp
+    src/commands/search/search.cpp
+    src/commands/add/add.cpp
+    src/app_fields/IMenu.cpp
+)
 
+target_include_directories(search_tests PUBLIC 
+    src 
+    src/app_fields
+    src/commands/add
+    src/commands/get
+    src/commands/search
+
+)
+target_link_libraries(search_tests GTest::gtest_main)
+
+include(GoogleTest)
+# register search tests with ctest
+gtest_discover_tests(search_tests)
 enable_testing()
 
 # build Add command tests
@@ -42,6 +60,5 @@ target_include_directories(add_tests PUBLIC src)
 target_link_libraries(add_tests GTest::gtest_main)
 
 # register tests with ctest
-include(GoogleTest)
 gtest_discover_tests(add_tests)
 

@@ -1,5 +1,6 @@
 #ifndef COMMAND_H
 #define COMMAND_H
+#include <string>
 
 /*
  * Interface for all three commands (add, get, search)
@@ -7,7 +8,7 @@
  */
 class ICommand {
     public:
-        virtual void execute() = 0;
+        virtual void execute(std::string rest_of_line) = 0;
         virtual ~ICommand() = default;
 };
 

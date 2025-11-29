@@ -22,4 +22,4 @@ ENV COMPRESSION_DIR=/app/compressed_files
 RUN mkdir -p /app/compressed_files
 
 # run tests
-CMD ["./build/add_tests"]
+CMD ["./build/app_runner"]

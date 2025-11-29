@@ -16,11 +16,12 @@ class Add : public ICommand {
         std::string getCompressionDir();
     
     public:
+        Add() = default;
         // constructor, receives filename and text to be compressed
         Add(const std::string& filename, const std::string& text);
 
         // implement the execute method from ICommand for add command
-        void execute() override;
+        void execute(std::string rest_of_line) override;
 };
 
 #endif // ADD_H

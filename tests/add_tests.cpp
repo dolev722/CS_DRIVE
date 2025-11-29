@@ -59,8 +59,8 @@ class AddCommandTest : public ::testing::Test {
         std::string text = "hello world";
 
         // execute add command
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test1.txt hello world");
 
         // verify file was created successfully
         EXPECT_TRUE(fileExists(filename));
@@ -74,8 +74,8 @@ class AddCommandTest : public ::testing::Test {
         std::string text = "a";
 
         // execute add command
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test2.txt a");
 
         std::string content = readFile(filename);
         EXPECT_EQ(content, "1a")
@@ -87,8 +87,8 @@ class AddCommandTest : public ::testing::Test {
         std::string filename = "test3.txt";
         std:: string text = "aaa";
 
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test3.txt aaa");
 
         std::string content = readFile(filename);
         EXPECT_EQ(content, "3a")
@@ -100,8 +100,8 @@ class AddCommandTest : public ::testing::Test {
         std::string filename = "test4.txt";
         std::string text = "aaabbc";
 
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test4.txt aaabbc");
 
         std::string content = readFile(filename);
         EXPECT_EQ(content, "3a2b1c")
@@ -113,8 +113,8 @@ class AddCommandTest : public ::testing::Test {
         std::string filename = "test5.txt";
         std::string text = "abcd";
 
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test5.txt abcd");
 
         std::string content = readFile(filename);
         EXPECT_EQ(content, "1a1b1c1d")
@@ -127,8 +127,8 @@ class AddCommandTest : public ::testing::Test {
         std::string filename = "test6.txt";
         std::string text = "aaaaaaaaaaa"; // 11 a
 
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test6.txt aaaaaaaaaaa" );
 
         std::string content = readFile(filename);
         EXPECT_EQ(content, "9a2a")
@@ -140,8 +140,8 @@ class AddCommandTest : public ::testing::Test {
         std::string filename = "test7.txt";
         std::string text = "aa bb";
 
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test7.txt aa bb");
 
         std::string content = readFile(filename);
         EXPECT_EQ(content, "2a1 2b")
@@ -154,7 +154,7 @@ class AddCommandTest : public ::testing::Test {
         std::string text = "!!!@@@";
 
         Add addCmd(filename, text);
-        addCmd.execute();
+        addCmd.execute("test8.txt !!!@@@");
 
         std::string content = readFile(filename);
         EXPECT_EQ(content, "3!3@")
@@ -166,8 +166,8 @@ class AddCommandTest : public ::testing::Test {
         std::string filename = "test9.txt";
         std::string text = "";
 
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test9.txt ");
 
         std::string content = readFile(filename);
         EXPECT_EQ(content, "")
@@ -184,8 +184,8 @@ class AddCommandTest : public ::testing::Test {
         std::stringstream buffer;
         std::streambuf* old_cout = std::cout.rdbuf(buffer.rdbuf());
 
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test10.txt hello world");
 
         // restore original cout buffer
         std::cout.rdbuf(old_cout);
@@ -200,8 +200,8 @@ class AddCommandTest : public ::testing::Test {
         std::string filename = "test11.txt";
         std::string text = "hello world";
 
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test11.txt hello world");
 
         // check that file exists in the test directory set by the env variable
         EXPECT_TRUE(fileExists(filename))
@@ -210,7 +210,6 @@ class AddCommandTest : public ::testing::Test {
         EXPECT_FALSE(std::filesystem::exists(filename))
             << "file should not be created in the current working directory";
     }
-
     // test - create multiple files
     TEST_F(AddCommandTest, CreateMultipleFiles) {
         std::string filename1 = "test13a.txt";
@@ -219,12 +218,12 @@ class AddCommandTest : public ::testing::Test {
         std::string text2 = "bbbbb";
 
         // create first file
-        Add addCmd1(filename1, text1);
-        addCmd1.execute();
+        Add addCmd1;
+        addCmd1.execute("test13a.txt aaa");
 
         // create second file
-        Add addCmd2(filename2, text2);
-        addCmd2.execute();
+        Add addCmd2;
+        addCmd2.execute("test13b.txt bbbbb");
 
         // verify both files exist with correct content
         EXPECT_TRUE(fileExists(filename1));
@@ -239,8 +238,8 @@ class AddCommandTest : public ::testing::Test {
         std::string filename = "test14.txt";
         std::string text = "111222333";
 
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test14.txt 111222333");
 
         std::string content = readFile(filename);
         EXPECT_EQ(content, "313233")
@@ -252,8 +251,8 @@ class AddCommandTest : public ::testing::Test {
         std::string filename = "test15.txt";
         std::string text(90, 'a'); // 90 'a' characters
 
-        Add addCmd(filename, text);
-        addCmd.execute();
+        Add addCmd;
+        addCmd.execute("test15.txt aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
 
         std::string content = readFile(filename);
         EXPECT_EQ(content, "9a9a9a9a9a9a9a9a9a9a")
