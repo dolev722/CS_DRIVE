@@ -210,27 +210,6 @@ class AddCommandTest : public ::testing::Test {
         EXPECT_FALSE(std::filesystem::exists(filename))
             << "file should not be created in the current working directory";
     }
-
-    // test - overwriting
-    TEST_F(AddCommandTest, OverwriteFile) {
-        std::string filename = "test12.txt";
-        std::string initial_text = "aaaa";
-        std::string new_text = "bbbbb";
-
-        // create initial file
-        Add addCmd1;
-        addCmd1.execute("test12.txt aaaa");
-
-        // overwrite with new content
-        Add addCmd2;
-        addCmd2.execute("test12.txt bbbbb");
-
-        // verify file content is updated
-        std::string content = readFile(filename);
-        EXPECT_EQ(content, "5b")
-            << "the 2nd add was supposed to overwrite the file to have the new output";
-    }
-
     // test - create multiple files
     TEST_F(AddCommandTest, CreateMultipleFiles) {
         std::string filename1 = "test13a.txt";

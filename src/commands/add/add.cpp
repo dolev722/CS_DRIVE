@@ -68,6 +68,14 @@ void Add::execute(std::string rest_of_line) {
     std::string dir = getCompressionDir();
     std::string filepath = dir + "/" + filename;
 
+    // check if file already exists - if so, this is an invalid command, return early
+    if (std::filesystem::exists(filepath)) {
+        return;
+    }
+
+    // compress text
+    std::string compressed_text = compressRLE(text);
+
     // write compressed text to file
     std::ofstream file(filepath);
     if (file.is_open()) {
