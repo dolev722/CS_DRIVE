@@ -12,7 +12,7 @@ WORKDIR /app
 COPY . .
 
 # build project
-RUN mkdir build && cd build && cmake .. && cmake --build .
+RUN mkdir -p build && cd build && cmake .. && cmake --build .
 
 # set compression directory environment variable
 # this points to where compressed files will be stored inside the container
