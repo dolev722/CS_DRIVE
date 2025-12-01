@@ -1,4 +1,5 @@
 #pragma once
 #include <string>
 
-std::string decompress (std::string);
+// decompress RLE string
+std::string decompress(const std::string& input);
