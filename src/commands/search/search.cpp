@@ -1,4 +1,5 @@
 #include "search.h"
+#include "../utils/utils.h"
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -36,11 +37,12 @@ std::string Search::readFile(const std::string& filepath) {
     return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
-std::string Search::decompress(std::string text){
-    return "abc def";
-}
-
 void Search::execute(std::string rest_of_line) {
+    // Empty search string should return nothing
+    if (rest_of_line.empty()) {
+        return;
+    }
+    
     std::string dir = getCompressionDir();
     std::vector<std::string> found_list;
     try{

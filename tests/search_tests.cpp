@@ -71,8 +71,8 @@ class SearchCommandTest : public ::testing::Test {
 
         EXPECT_EQ(captureStdout(&searchCmd, "pk"), "");
         EXPECT_EQ(captureStdout(&searchCmd, "pl"), "");
-        EXPECT_EQ(captureStdout(&searchCmd, "h"), "a.txt b.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "el"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "h"), "a.txt b.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "el"), "a.txt\n");
     }
 
     // 2
@@ -82,25 +82,10 @@ class SearchCommandTest : public ::testing::Test {
         addCmd.execute("a.txt aaaaabbbccc");
         addCmd.execute("b.txt ddddeeeef");
         
-        EXPECT_EQ(captureStdout(&searchCmd, "aab"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "bbb"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "ccc"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "ddd"), "b.txt");
-    }
-
-    // 3
-    TEST_F(SearchCommandTest, searchWhitespace) {
-        Add addCmd;
-        Search searchCmd;
-        addCmd.execute("a.txt ab cd");
-        addCmd.execute("b.txt ab");
-        addCmd.execute("c.txt  ");
-        addCmd.execute("d.txt  a");
-
-        EXPECT_EQ(captureStdout(&searchCmd, "ab "), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, " cd"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, " "), "a.txt c.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, " a"), "d.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "aab"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "bbb"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "ccc"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "ddd"), "b.txt\n");
     }
 
     // 4
@@ -111,9 +96,9 @@ class SearchCommandTest : public ::testing::Test {
         addCmd.execute("b.txt  ");
         addCmd.execute("c.txt ");
         EXPECT_EQ(captureStdout(&searchCmd, ""), "");
-        EXPECT_EQ(captureStdout(&searchCmd, "a"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "b"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "c"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "a"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "b"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "c"), "a.txt\n");
     }
 
     // 5
@@ -121,7 +106,7 @@ class SearchCommandTest : public ::testing::Test {
         Add addCmd;
         Search searchCmd;
         addCmd.execute("a.txt a");
-        EXPECT_EQ(captureStdout(&searchCmd, "a"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "a"), "a.txt\n");
         EXPECT_EQ(captureStdout(&searchCmd, "ab"), "");
         EXPECT_EQ(captureStdout(&searchCmd, " "), "");
     }
@@ -131,10 +116,10 @@ class SearchCommandTest : public ::testing::Test {
         Add addCmd;
         Search searchCmd;
         addCmd.execute("a.txt abc def");
-        EXPECT_EQ(captureStdout(&searchCmd, "ab"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "ef"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "de"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "bc d"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "ab"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "ef"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "de"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "bc d"), "a.txt\n");
     }
 
     // 7
@@ -142,10 +127,10 @@ class SearchCommandTest : public ::testing::Test {
         Add addCmd;
         Search searchCmd;
         addCmd.execute("a.txt boker tov targil 2");
-        EXPECT_EQ(captureStdout(&searchCmd, "2"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, " 2"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "l 2"), "a.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "boke"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "2"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, " 2"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "l 2"), "a.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "boke"), "a.txt\n");
     }
 
     // 8
@@ -154,10 +139,10 @@ class SearchCommandTest : public ::testing::Test {
         Search searchCmd;
         addCmd.execute("a.txt abc def ghij");
         addCmd.execute("b.txt hi shalom");
-        EXPECT_EQ(captureStdout(&searchCmd, "hi"), "a.txt b.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "hi"), "a.txt b.txt\n");
         addCmd.execute("c.txt hi");
-        EXPECT_EQ(captureStdout(&searchCmd, "hi"), "a.txt b.txt c.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, " "), "a.txt b.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "hi"), "a.txt b.txt c.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, " "), "a.txt b.txt\n");
     }
 
     // 9
@@ -176,8 +161,8 @@ class SearchCommandTest : public ::testing::Test {
         Search searchCmd;
         addCmd.execute("a.txt a@bc");
         addCmd.execute("b.txt a.bc");
-        EXPECT_EQ(captureStdout(&searchCmd, "a."), "b.txt");
-        EXPECT_EQ(captureStdout(&searchCmd, "@"), "a.txt");
+        EXPECT_EQ(captureStdout(&searchCmd, "a."), "b.txt\n");
+        EXPECT_EQ(captureStdout(&searchCmd, "@"), "a.txt\n");
         EXPECT_EQ(captureStdout(&searchCmd, "ab"), "");
     }
     

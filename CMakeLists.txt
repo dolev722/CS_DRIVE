@@ -36,6 +36,7 @@ add_executable(search_tests
     src/commands/search/search.cpp
     src/commands/add/add.cpp
     src/app_fields/IMenu.cpp
+    src/commands/utils/utils.cpp
 )
 
 target_include_directories(search_tests PUBLIC 
@@ -44,7 +45,7 @@ target_include_directories(search_tests PUBLIC
     src/commands/add
     src/commands/get
     src/commands/search
-
+    src/commands/utils
 )
 target_link_libraries(search_tests GTest::gtest_main)
 

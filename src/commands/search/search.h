@@ -8,7 +8,6 @@ class Search :public ICommand{
         std::string filecontext;
         std::string getCompressionDir();
         std::string readFile(const std::string& filename);
-        std::string decompress(std::string text);
 
     public:
         Search(const std::string& filecontext);
