@@ -60,7 +60,18 @@ void Add::execute(std::string rest_of_line) {
         return; 
     }
 
-    std::getline(ss >> std::ws, text);
+    // Find where filename ends and get everything after the first space
+    size_t pos = rest_of_line.find(filename);
+    if (pos != std::string::npos) {
+        size_t text_start = pos + filename.length();
+        // Skip exactly one space if present
+        if (text_start < rest_of_line.length() && rest_of_line[text_start] == ' ') {
+            text_start++;
+        }
+        text = rest_of_line.substr(text_start);
+    } else {
+        text = "";
+    }
 
     // get directory and construct full path
     std::string dir = getCompressionDir();
