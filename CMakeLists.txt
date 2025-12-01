@@ -20,6 +20,7 @@ add_executable(app_runner
     src/commands/add/add.cpp
     src/commands/get/get.cpp
     src/commands/search/search.cpp
+    src/commands/utils/utils.cpp
 )
 target_include_directories(app_runner PUBLIC 
     src
@@ -28,6 +29,7 @@ target_include_directories(app_runner PUBLIC
     src/commands/add
     src/commands/get
     src/commands/search
+    src/commands/utils
 )
 add_executable(search_tests 
     tests/search_tests.cpp
@@ -66,7 +68,7 @@ add_executable(get_tests
     tests/get_tests.cpp
     src/commands/get/get.cpp
     src/app_fields/IMenu.cpp
-    src/utils/utils.cpp
+    src/commands/utils/utils.cpp
 )
 
 target_include_directories(get_tests PUBLIC 
@@ -75,7 +77,7 @@ target_include_directories(get_tests PUBLIC
     src/commands/add
     src/commands/get
     src/commands/search
-    src/utils
+    src/commands/utils
 )
 target_link_libraries(get_tests GTest::gtest_main)
 gtest_discover_tests(get_tests)
