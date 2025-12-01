@@ -1,13 +1,10 @@
 # Running Instructions
 
-## Using Docker
+## Using Docker Compose
 
-1. Build:
-```bash
-docker build -t cs_drive .
-```
+1.⁠ ⁠Build and run:
+⁠ bash
+docker-compose up --build
+ ⁠
 
-2. Run tests:
-```bash
-docker run cs_drive
-```
+This will run all tests and persist any files created to ⁠ src/compressed_files ⁠ on the host machine.
