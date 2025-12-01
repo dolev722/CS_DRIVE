@@ -61,8 +61,6 @@ void Add::execute(std::string rest_of_line) {
     }
 
     std::getline(ss >> std::ws, text);
-    // compress text
-    std::string compressed_text = compressRLE(text);
 
     // get directory and construct full path
     std::string dir = getCompressionDir();

@@ -16,8 +16,8 @@ int main() {
     commands["add"] = add;
     ICommand* search = new Search();
     commands["search"] = search;
-    //ICommand* get = new Get();
-    //commands["search"] = get;
+    ICommand* get = new Get();
+    commands["get"] = get;
     IMenu menu;
     App app(&menu, commands);
     app.run();
