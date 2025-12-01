@@ -73,9 +73,6 @@ void Add::execute(std::string rest_of_line) {
         return;
     }
 
-    // compress text
-    std::string compressed_text = compressRLE(text);
-
     // write compressed text to file
     std::ofstream file(filepath);
     if (file.is_open()) {

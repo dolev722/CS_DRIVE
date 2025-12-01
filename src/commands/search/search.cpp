@@ -1,6 +1,7 @@
 #include "search.h"
 #include <iostream>
 #include <fstream>
+#include "utils.h"
 #include <sstream>
 #include <filesystem>
 #include <cstdlib>
@@ -36,10 +37,6 @@ std::string Search::readFile(const std::string& filepath) {
     return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
-std::string Search::decompress(std::string text){
-    return "abc def";
-}
-
 void Search::execute(std::string rest_of_line) {
     std::string dir = getCompressionDir();
     std::vector<std::string> found_list;
@@ -47,9 +44,7 @@ void Search::execute(std::string rest_of_line) {
         for(const auto& current:std::filesystem::directory_iterator(dir)) {
             if (current.is_regular_file()) {
                 std::string file_name = current.path().filename().string();
-                std::string full_path = dir + "/" + file_name;
-                std::string url_context = readFile(full_path);
-                std::string context = decompress(url_context);
+                std::string context = decompress(file_name);
                 if (context.find(rest_of_line)!=std::string::npos) {
                     found_list.push_back(file_name);
                 }
