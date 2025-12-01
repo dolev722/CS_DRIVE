@@ -82,3 +82,14 @@ target_include_directories(get_tests PUBLIC
 target_link_libraries(get_tests GTest::gtest_main)
 gtest_discover_tests(get_tests)
 
+add_executable(menu_tests 
+    tests/menu_tests.cpp
+    src/app_fields/IMenu.cpp
+)
+
+target_include_directories(menu_tests PUBLIC 
+    src 
+    src/app_fields
+)
+target_link_libraries(menu_tests GTest::gtest_main)
+gtest_discover_tests(menu_tests)
