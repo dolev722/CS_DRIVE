@@ -5,9 +5,13 @@
 #include <filesystem>
 #include <cstdlib>
 #include <sstream>
+#include "IOutputWriter.h"
+#include "StringWriter.h"
+#include "SocketWriter.h"
 
 namespace fs = std::filesystem;
-
+Get::Get()
+    : writer(new StringWriter()){}
 Get::Get(const std::string& filename) : filename(filename) {}
 
 std::string Get::getCompressionDir() {

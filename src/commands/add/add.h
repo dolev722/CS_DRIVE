@@ -1,11 +1,14 @@
 #ifndef ADD_H
 #define ADD_H
-
+#include "IOutputWriter.h"
+#include "StringWriter.h"
+#include "SocketWriter.h"
 #include "../../app_fields/command.h"
 #include <string>
 
 class Add : public ICommand {
     private:
+        IOutputWriter writer;
         std::string filename;
         std::string text;
 
@@ -16,7 +19,7 @@ class Add : public ICommand {
         std::string getCompressionDir();
     
     public:
-        Add() = default;
+        Add();
         // constructor, receives filename and text to be compressed
         Add(const std::string& filename, const std::string& text);
 

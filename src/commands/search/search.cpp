@@ -8,8 +8,11 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
-
+#include "IOutputWriter.h"
+#include "StringWriter.h"
+#include "SocketWriter.h"
+Search::Search()
+    : writer(new StringWriter()){}
 Search::Search(const std::string& filecontext) : filecontext(filecontext) {
 }
 

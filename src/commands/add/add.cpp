@@ -3,9 +3,13 @@
 #include <filesystem>
 #include <cstdlib>
 #include <sstream>
+#include "IOutputWriter.h"
+#include "StringWriter.h"
+#include "SocketWriter.h"
 
 namespace fs = std::filesystem;
-
+Add::Add ()
+    : writer(new StringWriter()) {}
 // constructor
 Add::Add(const std::string& filename, const std::string& text) 
     : filename(filename), text(text) {
