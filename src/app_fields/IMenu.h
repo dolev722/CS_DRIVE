@@ -2,17 +2,22 @@
 #define IMENU_H
 #include <string>
 #include <vector>
+#include <memory>
 #include <iostream>
+#include "IOutputWriter.h"
+#include "StringWriter.h"
+#include "SocketWriter.h"
 
 // Responsible for managing interaction with the user (displaying a menu, receiving input).
 class IMenu {
 private:
+    StringWriter writer;
     // print the menu, const because it dosent change the class
     void displayMenu() const;
 
 public:
     //defultive constructor
-    IMenu() = default; 
+    IMenu(); 
     // read input from the user and return it 
     std::string nextCommand();
     //what to do in case of error, get string to display

@@ -7,12 +7,13 @@
 #include <cstdlib>
 #include <stdexcept>
 #include <string>
+#include <memory>
 #include <vector>
 #include "IOutputWriter.h"
 #include "StringWriter.h"
 #include "SocketWriter.h"
-Search::Search()
-    : writer(new StringWriter()){}
+
+Search::Search() : writer(std::make_unique<StringWriter>()) {}
 Search::Search(const std::string& filecontext) : filecontext(filecontext) {
 }
 
@@ -68,10 +69,11 @@ void Search::execute(std::string rest_of_line) {
     }
     size_t size=found_list.size();
     for (int i=0; i<size; i++) {
-        std::cout << found_list[i];
+        str += found_list[i];
         if(i<size-1) { //if this is not the last one on the list
-            std::cout << " ";
+            str += << " ";
         }
     }
-    std::cout << "\n";
+    str += << "\n";
+    writer.write(str);
 }

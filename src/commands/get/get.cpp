@@ -5,13 +5,14 @@
 #include <filesystem>
 #include <cstdlib>
 #include <sstream>
+#include <string>
+#include <memory>
 #include "IOutputWriter.h"
 #include "StringWriter.h"
 #include "SocketWriter.h"
 
 namespace fs = std::filesystem;
-Get::Get()
-    : writer(new StringWriter()){}
+Get::Get() : writer(std::make_unique<StringWriter>()) {}
 Get::Get(const std::string& filename) : filename(filename) {}
 
 std::string Get::getCompressionDir() {
@@ -24,6 +25,7 @@ std::string Get::getCompressionDir() {
 }
 
 void Get::execute(std::string rest_of_line) {
+    std::string str;
     // parse filename
     std::stringstream ss(rest_of_line);
     if (!(ss >> filename)) {
@@ -48,6 +50,8 @@ void Get::execute(std::string rest_of_line) {
     file.close();
 
     // decompress and print
-    std::cout << decompress(content) << std::endl;
+    str += << decompress(content) << std::endl;
+    str += "200 Ok";
+    writer.write(str);
 }
 

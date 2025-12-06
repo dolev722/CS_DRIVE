@@ -21,6 +21,8 @@ add_executable(app_runner
     src/commands/get/get.cpp
     src/commands/search/search.cpp
     src/commands/utils/utils.cpp
+    src/IO/SocketWriter.cpp
+    src/IO/StringWriter.cpp
 )
 target_include_directories(app_runner PUBLIC 
     src
@@ -30,6 +32,7 @@ target_include_directories(app_runner PUBLIC
     src/commands/get
     src/commands/search
     src/commands/utils
+    src/IO
 )
 add_executable(search_tests 
     tests/search_tests.cpp
@@ -37,6 +40,8 @@ add_executable(search_tests
     src/commands/add/add.cpp
     src/app_fields/IMenu.cpp
     src/commands/utils/utils.cpp
+    src/IO/SocketWriter.cpp
+    src/IO/StringWriter.cpp
 )
 
 target_include_directories(search_tests PUBLIC 
@@ -46,6 +51,8 @@ target_include_directories(search_tests PUBLIC
     src/commands/get
     src/commands/search
     src/commands/utils
+    src/IO
+
 )
 target_link_libraries(search_tests GTest::gtest_main)
 
@@ -58,9 +65,19 @@ enable_testing()
 add_executable(add_tests 
     tests/add_tests.cpp
     src/commands/add/add.cpp
+    src/IO/SocketWriter.cpp
+    src/IO/StringWriter.cpp
 )
 
-target_include_directories(add_tests PUBLIC src)
+target_include_directories(add_tests PUBLIC 
+    src 
+    src/app_fields
+    src/commands/add
+    src/commands/get
+    src/commands/search
+    src/commands/utils
+    src/IO
+)
 target_link_libraries(add_tests GTest::gtest_main)
 
 gtest_discover_tests(add_tests)
@@ -70,6 +87,8 @@ add_executable(get_tests
     src/commands/get/get.cpp
     src/app_fields/IMenu.cpp
     src/commands/utils/utils.cpp
+    src/IO/SocketWriter.cpp
+    src/IO/StringWriter.cpp
 )
 
 target_include_directories(get_tests PUBLIC 
@@ -79,6 +98,7 @@ target_include_directories(get_tests PUBLIC
     src/commands/get
     src/commands/search
     src/commands/utils
+    src/IO
 )
 target_link_libraries(get_tests GTest::gtest_main)
 gtest_discover_tests(get_tests)
@@ -86,11 +106,14 @@ gtest_discover_tests(get_tests)
 add_executable(menu_tests 
     tests/menu_tests.cpp
     src/app_fields/IMenu.cpp
+    src/IO/SocketWriter.cpp
+    src/IO/StringWriter.cpp
 )
 
 target_include_directories(menu_tests PUBLIC 
     src 
     src/app_fields
+    src/IO
 )
 target_link_libraries(menu_tests GTest::gtest_main)
 gtest_discover_tests(menu_tests)

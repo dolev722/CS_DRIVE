@@ -17,6 +17,7 @@ public:
     //constructor
     App(IMenu* menu, std::map<std::string, ICommand*> commands);
     // start the running of the program
+    std::string toLower(const std::string& s);
     void run();
 };
 

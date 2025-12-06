@@ -5,11 +5,12 @@
 #include <sstream>
 #include "IOutputWriter.h"
 #include "StringWriter.h"
+#include <string>
+#include <memory>
 #include "SocketWriter.h"
 
 namespace fs = std::filesystem;
-Add::Add ()
-    : writer(new StringWriter()) {}
+Add::Add() : writer(std::make_unique<StringWriter>()) {}
 // constructor
 Add::Add(const std::string& filename, const std::string& text) 
     : filename(filename), text(text) {
@@ -59,11 +60,11 @@ std::string Add::compressRLE(const std::string& input) {
 
 // execute method implementation
 void Add::execute(std::string rest_of_line) {
+    std::string str;
     std::stringstream ss(rest_of_line); 
     if (!(ss >> filename)) {
         return; 
     }
-
     // Find where filename ends and get everything after the first space
     size_t pos = rest_of_line.find(filename);
     if (pos != std::string::npos) {
@@ -76,6 +77,7 @@ void Add::execute(std::string rest_of_line) {
     } else {
         text = "";
     }
+    std::string compressed_text = compressRLE(text);
 
     // get directory and construct full path
     std::string dir = getCompressionDir();
@@ -90,6 +92,8 @@ void Add::execute(std::string rest_of_line) {
     std::ofstream file(filepath);
     if (file.is_open()) {
         file << compressed_text;
+        str += "201 Created\n";
         file.close();
     }
+    writer.write(str);
 }

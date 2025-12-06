@@ -13,7 +13,7 @@ int main() {
     std::map<std::string, ICommand*> commands;
     //"add", "search" "get" is the expected input of the user for this command
     ICommand* add = new Add();
-    commands["add"] = add;
+    commands["post"] = add;
     ICommand* search = new Search();
     commands["search"] = search;
     ICommand* get = new Get();

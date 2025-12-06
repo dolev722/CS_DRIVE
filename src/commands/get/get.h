@@ -5,10 +5,15 @@
 #include "SocketWriter.h"
 #include "../../app_fields/command.h"
 #include <string>
+#include <memory>
+#include "IOutputWriter.h"
+#include "StringWriter.h"
+#include "SocketWriter.h"
+
 
 class Get : public ICommand {
     private:
-        IOutputWriter writer;
+        std::unique_ptr<IOutputWriter> writer;
         std::string filename;
         std::string getCompressionDir();
     

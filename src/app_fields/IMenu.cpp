@@ -5,6 +5,12 @@
 #include <fstream>
 #include <filesystem>
 #include <cstdlib>
+#include <memory>
+#include "IOutputWriter.h"
+#include "StringWriter.h"
+#include "SocketWriter.h"
+
+IMenu::IMenu() : writer(std::make_unique<StringWriter>()) {}
 
 // print the menu
 void IMenu::displayMenu() const{
@@ -19,7 +25,7 @@ std::string IMenu::nextCommand() {
     displayMenu();
     // read the input from the user - the command
     std::string input;
-    std::cin >> input;
+    input = writer.readWord();
     return input; // temporary string
     
 }
