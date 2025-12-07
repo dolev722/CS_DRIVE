@@ -10,8 +10,6 @@
 #include "StringWriter.h"
 #include "SocketWriter.h"
 
-IMenu::IMenu() : writer(std::make_unique<StringWriter>()) {}
-
 // print the menu
 void IMenu::displayMenu() const{
     //std::cout << "menu"<< std::endl; 

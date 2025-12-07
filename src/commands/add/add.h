@@ -13,7 +13,7 @@
 
 class Add : public ICommand {
     private:
-        std::unique_ptr<IOutputWriter> writer;
+        StringWriter writer;
         std::string filename;
         std::string text;
 
@@ -24,7 +24,7 @@ class Add : public ICommand {
         std::string getCompressionDir();
     
     public:
-        Add();
+        Add() = default;
         // constructor, receives filename and text to be compressed
         Add(const std::string& filename, const std::string& text);
 

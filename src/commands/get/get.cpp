@@ -12,7 +12,6 @@
 #include "SocketWriter.h"
 
 namespace fs = std::filesystem;
-Get::Get() : writer(std::make_unique<StringWriter>()) {}
 Get::Get(const std::string& filename) : filename(filename) {}
 
 std::string Get::getCompressionDir() {
@@ -29,6 +28,7 @@ void Get::execute(std::string rest_of_line) {
     // parse filename
     std::stringstream ss(rest_of_line);
     if (!(ss >> filename)) {
+        writer.write(str);
         return; 
     }
 
@@ -37,6 +37,7 @@ void Get::execute(std::string rest_of_line) {
 
     // check if file exists
     if (!fs::exists(filepath)) {
+        writer.write(str);
         return; 
     }
 
@@ -50,8 +51,12 @@ void Get::execute(std::string rest_of_line) {
     file.close();
 
     // decompress and print
-    str += << decompress(content) << std::endl;
-    str += "200 Ok";
+    str += "200 Ok\n\n";
+    if (!content.empty())
+    {
+        str += decompress(content);
+        str += "\n";
+    }
     writer.write(str);
 }
 

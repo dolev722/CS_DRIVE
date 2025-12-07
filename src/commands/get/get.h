@@ -13,12 +13,12 @@
 
 class Get : public ICommand {
     private:
-        std::unique_ptr<IOutputWriter> writer;
+        StringWriter writer;
         std::string filename;
         std::string getCompressionDir();
     
     public:
-        Get();
+        Get() = default;
         Get(const std::string& filename);
 
         void execute(std::string rest_of_line) override;

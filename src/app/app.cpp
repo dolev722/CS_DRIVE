@@ -8,9 +8,11 @@
 #include <memory>
 #include <string>
 #include <map>
+#include <algorithm>
+
 App::App(IMenu* menu, std::map<std::string, ICommand*> commands) : menu(menu), commands(commands) {}
 
-std::string toLower(const std::string& s) {
+std::string App::toLower(const std::string& s) {
     std::string result = s;
     std::transform(result.begin(), result.end(), result.begin(),
                    [](unsigned char c){ return std::tolower(c); });
@@ -24,7 +26,7 @@ void App::run() {
         if (commands.count(task)) {
             try {
                 std::string rest_of_line;
-                rest_of_line = menu.write.readLine(true);
+                rest_of_line = menu->writer.readLine(true);
                 commands[task]->execute(rest_of_line);
         }
         // if there is any type of exeption

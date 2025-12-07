@@ -13,14 +13,14 @@
 
 class Search :public ICommand{
     private:
-        std::unique_ptr<IOutputWriter> writer;
+        StringWriter writer;
         std::string filecontext;
         std::string getCompressionDir();
         std::string readFile(const std::string& filename);
 
     public:
         Search(const std::string& filecontext);
-        Search();
+        Search() = default;
         void execute(std::string rest_of_line) override;
     
 };

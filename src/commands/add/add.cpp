@@ -10,7 +10,6 @@
 #include "SocketWriter.h"
 
 namespace fs = std::filesystem;
-Add::Add() : writer(std::make_unique<StringWriter>()) {}
 // constructor
 Add::Add(const std::string& filename, const std::string& text) 
     : filename(filename), text(text) {

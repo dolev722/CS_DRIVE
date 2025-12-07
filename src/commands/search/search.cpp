@@ -13,7 +13,6 @@
 #include "StringWriter.h"
 #include "SocketWriter.h"
 
-Search::Search() : writer(std::make_unique<StringWriter>()) {}
 Search::Search(const std::string& filecontext) : filecontext(filecontext) {
 }
 
@@ -42,8 +41,10 @@ std::string Search::readFile(const std::string& filepath) {
 }
 
 void Search::execute(std::string rest_of_line) {
+    std::string str;
     // Empty search string should return nothing
     if (rest_of_line.empty()) {
+        writer.write(str);
         return;
     }
     
@@ -56,7 +57,7 @@ void Search::execute(std::string rest_of_line) {
                 std::string full_path = dir + "/" + file_name;
                 std::string url_context = readFile(full_path);
                 std::string context = decompress(url_context);
-                if (context.find(rest_of_line)!=std::string::npos) {
+                if (context.find(rest_of_line)!=std::string::npos || file_name.find(rest_of_line) != std::string::npos) {
                     found_list.push_back(file_name);
                 }
             }
@@ -64,16 +65,19 @@ void Search::execute(std::string rest_of_line) {
     }
     catch (const std::filesystem::filesystem_error& e) {
     }
+    str+="200 Ok\n\n";
     if (found_list.empty()){
+        writer.write(str);
         return;
     }
+
     size_t size=found_list.size();
     for (int i=0; i<size; i++) {
         str += found_list[i];
         if(i<size-1) { //if this is not the last one on the list
-            str += << " ";
+            str += " ";
         }
     }
-    str += << "\n";
+    str += "\n";
     writer.write(str);
 }

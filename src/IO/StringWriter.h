@@ -1,6 +1,8 @@
 #pragma once
 #include "IOutputWriter.h"
 #include <sstream>
+#include <iostream>
+
 
 class StringWriter : public IOutputWriter {
 private:

@@ -11,15 +11,15 @@
 // Responsible for managing interaction with the user (displaying a menu, receiving input).
 class IMenu {
 private:
-    StringWriter writer;
     // print the menu, const because it dosent change the class
     void displayMenu() const;
 
 public:
     //defultive constructor
-    IMenu(); 
+    IMenu() = default; 
     // read input from the user and return it 
     std::string nextCommand();
+    StringWriter writer;
     //what to do in case of error, get string to display
     void displayError(const std::string& message) const;
 };

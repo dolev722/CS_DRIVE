@@ -64,7 +64,7 @@ TEST_F(GetCommandTest, Test1) {
     createCompressedFile(filename, "3a");
 
     Get getCmd;
-    EXPECT_EQ(captureStdout(&getCmd, filename), "aaa\n"); 
+    EXPECT_EQ(captureStdout(&getCmd, filename), "200 Ok\n\naaa\n"); 
 }
 
 // Test 2
@@ -73,7 +73,7 @@ TEST_F(GetCommandTest, Test2) {
     createCompressedFile(filename, "3a2b1c");
 
     Get getCmd;
-    EXPECT_EQ(captureStdout(&getCmd, filename), "aaabbc\n"); 
+    EXPECT_EQ(captureStdout(&getCmd, filename), "200 Ok\n\naaabbc\n"); 
 }
 
 // Test 3
@@ -82,7 +82,7 @@ TEST_F(GetCommandTest, Test3) {
     createCompressedFile(filename, "9a2a");
 
     Get getCmd;
-    EXPECT_EQ(captureStdout(&getCmd, filename), "aaaaaaaaaaa\n"); 
+    EXPECT_EQ(captureStdout(&getCmd, filename), "200 Ok\n\naaaaaaaaaaa\n"); 
 }
 
 // Test 4
@@ -91,7 +91,7 @@ TEST_F(GetCommandTest, Test4) {
     createCompressedFile(filename, "2a1 2b");
 
     Get getCmd;
-    EXPECT_EQ(captureStdout(&getCmd, filename), "aa bb\n"); 
+    EXPECT_EQ(captureStdout(&getCmd, filename), "200 Ok\n\naa bb\n"); 
 }
 
 // Test 5
@@ -100,7 +100,7 @@ TEST_F(GetCommandTest, Test5) {
     createCompressedFile(filename, "313233");
 
     Get getCmd;
-    EXPECT_EQ(captureStdout(&getCmd, filename), "111222333\n"); 
+    EXPECT_EQ(captureStdout(&getCmd, filename), "200 Ok\n\n111222333\n"); 
 }
 
 // Test 6
@@ -109,7 +109,7 @@ TEST_F(GetCommandTest, Test6) {
     createCompressedFile(filename, "");
 
     Get getCmd;
-    EXPECT_EQ(captureStdout(&getCmd, filename), "\n"); 
+    EXPECT_EQ(captureStdout(&getCmd, filename), "200 Ok\n\n"); 
 }
 
 // Test 7
