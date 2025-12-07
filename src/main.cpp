@@ -18,6 +18,8 @@ int main() {
     commands["search"] = search;
     ICommand* get = new Get();
     commands["get"] = get;
+    ICommand* delete = new Delete();
+    commands["delete"] = delete;
     IMenu menu;
     App app(&menu, commands);
     app.run();

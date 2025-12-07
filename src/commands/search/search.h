@@ -2,9 +2,7 @@
 #include <string>
 #ifndef SEARCH_H
 #define SEARCH_H
-#include "IOutputWriter.h"
-#include "StringWriter.h"
-#include "SocketWriter.h"
+
 #include <memory>
 #include "IOutputWriter.h"
 #include "StringWriter.h"

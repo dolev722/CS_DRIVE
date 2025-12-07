@@ -6,10 +6,6 @@
 #include "../../app_fields/command.h"
 #include <string>
 #include <memory>
-#include "IOutputWriter.h"
-#include "StringWriter.h"
-#include "SocketWriter.h"
-
 
 class Add : public ICommand {
     private:

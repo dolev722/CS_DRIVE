@@ -1,8 +1,5 @@
 #ifndef GET_H
 #define GET_H
-#include "IOutputWriter.h"
-#include "StringWriter.h"
-#include "SocketWriter.h"
 #include "../../app_fields/command.h"
 #include <string>
 #include <memory>
