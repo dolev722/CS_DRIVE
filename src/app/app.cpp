@@ -28,14 +28,14 @@ void App::run() {
                 std::string rest_of_line;
                 rest_of_line = menu->writer.readLine(true);
                 commands[task]->execute(rest_of_line);
-        }
-        // if there is any type of exeption
-        catch(...){
-            menu->displayError("sorry, can't do it");
+            }
+            // if there is any type of exeption
+            catch(...){
+                menu->displayError("400 Bad Request\n");
             }
         }
         else {
-            menu->displayError("sorry, command '" + task + "' not recognized.");
+            menu->displayError("400 Bad Request\n");
         }
     }
 }

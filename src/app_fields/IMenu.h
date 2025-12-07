@@ -21,6 +21,6 @@ public:
     std::string nextCommand();
     StringWriter writer;
     //what to do in case of error, get string to display
-    void displayError(const std::string& message) const;
+    void displayError(const std::string& message);
 };
 #endif // IMENU_H

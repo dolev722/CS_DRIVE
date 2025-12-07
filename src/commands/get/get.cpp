@@ -28,6 +28,7 @@ void Get::execute(std::string rest_of_line) {
     // parse filename
     std::stringstream ss(rest_of_line);
     if (!(ss >> filename)) {
+        str += "400 Bad Request\n";
         writer.write(str);
         return; 
     }
@@ -37,6 +38,7 @@ void Get::execute(std::string rest_of_line) {
 
     // check if file exists
     if (!fs::exists(filepath)) {
+        str += "404 Not Found\n";
         writer.write(str);
         return; 
     }

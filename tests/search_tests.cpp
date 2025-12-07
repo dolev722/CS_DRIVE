@@ -95,7 +95,7 @@ class SearchCommandTest : public ::testing::Test {
         addCmd.execute("a.txt abc");
         addCmd.execute("b.txt  ");
         addCmd.execute("c.txt ");
-        EXPECT_EQ(captureStdout(&searchCmd, ""), "");
+        EXPECT_EQ(captureStdout(&searchCmd, ""), "400 Bad Request\n");
         EXPECT_EQ(captureStdout(&searchCmd, "a"), "200 Ok\n\na.txt\n");
         EXPECT_EQ(captureStdout(&searchCmd, "b"), "200 Ok\n\na.txt b.txt\n");
         EXPECT_EQ(captureStdout(&searchCmd, "c"), "200 Ok\n\na.txt c.txt\n");
@@ -154,7 +154,7 @@ class SearchCommandTest : public ::testing::Test {
         addCmd.execute("a.txt ");
         EXPECT_EQ(captureStdout(&searchCmd, "hi"), "200 Ok\n\n");
         EXPECT_EQ(captureStdout(&searchCmd, "a.txt"), "200 Ok\n\na.txt\n");
-        EXPECT_EQ(captureStdout(&searchCmd, ""), "");
+        EXPECT_EQ(captureStdout(&searchCmd, ""), "400 Bad Request\n");
     }
 
     // 10

@@ -14,8 +14,8 @@
 void IMenu::displayMenu() const{
     //std::cout << "menu"<< std::endl; 
 }
-void IMenu::displayError(const std::string& message) const {
-    //std::cout << message << std::endl;
+void IMenu::displayError(const std::string& message) {
+    writer.write(message);
 }
 
 std::string IMenu::nextCommand() {

@@ -44,6 +44,7 @@ void Search::execute(std::string rest_of_line) {
     std::string str;
     // Empty search string should return nothing
     if (rest_of_line.empty()) {
+        str += "400 Bad Request\n";
         writer.write(str);
         return;
     }

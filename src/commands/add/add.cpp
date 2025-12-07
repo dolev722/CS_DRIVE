@@ -62,6 +62,8 @@ void Add::execute(std::string rest_of_line) {
     std::string str;
     std::stringstream ss(rest_of_line); 
     if (!(ss >> filename)) {
+        str += "404 Not Found\n";
+        writer.write(str);
         return; 
     }
     // Find where filename ends and get everything after the first space
@@ -84,6 +86,8 @@ void Add::execute(std::string rest_of_line) {
 
     // check if file already exists - if so, this is an invalid command, return early
     if (std::filesystem::exists(filepath)) {
+        str += "404 Not Found\n";
+        writer.write(str);
         return;
     }
 

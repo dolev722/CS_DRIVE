@@ -115,12 +115,12 @@ TEST_F(GetCommandTest, Test6) {
 // Test 7
 TEST_F(GetCommandTest, Test7) {
     Get getCmd;
-    EXPECT_EQ(captureStdout(&getCmd, "non_existent_file.txt"), ""); 
+    EXPECT_EQ(captureStdout(&getCmd, "non_existent_file.txt"), "404 Not Found\n"); 
 }
 
 // Test 8
 TEST_F(GetCommandTest, Test8) {
     Get getCmd;
-    EXPECT_EQ(captureStdout(&getCmd, ""), ""); 
+    EXPECT_EQ(captureStdout(&getCmd, ""), "400 Bad Request\n"); 
 }
 
