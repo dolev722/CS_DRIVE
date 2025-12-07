@@ -191,7 +191,7 @@ class AddCommandTest : public ::testing::Test {
         std::cout.rdbuf(old_cout);
 
         // check that there was no output
-        EXPECT_EQ(buffer.str(), "")
+        EXPECT_EQ(buffer.str(), "201 Created\n")
             << "add should not produce any output on successful execution";
     }
 

@@ -2,7 +2,11 @@
 #define IMENU_H
 #include <string>
 #include <vector>
+#include <memory>
 #include <iostream>
+#include "IOutputWriter.h"
+#include "StringWriter.h"
+#include "SocketWriter.h"
 
 // Responsible for managing interaction with the user (displaying a menu, receiving input).
 class IMenu {
@@ -15,7 +19,8 @@ public:
     IMenu() = default; 
     // read input from the user and return it 
     std::string nextCommand();
+    StringWriter writer;
     //what to do in case of error, get string to display
-    void displayError(const std::string& message) const;
+    void displayError(const std::string& message);
 };
 #endif // IMENU_H

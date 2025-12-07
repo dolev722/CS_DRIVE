@@ -1,11 +1,15 @@
 #ifndef ADD_H
 #define ADD_H
-
+#include "IOutputWriter.h"
+#include "StringWriter.h"
+#include "SocketWriter.h"
 #include "../../app_fields/command.h"
 #include <string>
+#include <memory>
 
 class Add : public ICommand {
     private:
+        StringWriter writer;
         std::string filename;
         std::string text;
 
