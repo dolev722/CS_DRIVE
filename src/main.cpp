@@ -3,7 +3,8 @@
 #include "command.h"  
 #include "add.h"       
 #include "get.h"      
-#include "search.h"    
+#include "search.h" 
+#include "delete.h"
 #include <iostream>
 #include <map>
 #include <string>
@@ -18,8 +19,8 @@ int main() {
     commands["search"] = search;
     ICommand* get = new Get();
     commands["get"] = get;
-    ICommand* delete = new Delete();
-    commands["delete"] = delete;
+    ICommand* deleteCmd = new Delete();
+    commands["delete"] = deleteCmd;
     IMenu menu;
     App app(&menu, commands);
     app.run();

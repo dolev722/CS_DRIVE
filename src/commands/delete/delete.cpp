@@ -32,6 +32,11 @@ void Delete::execute(std::string rest_of_line) {
         writer.write(str);
         return; 
     }
+    std::string extra;
+    if (ss >> extra) {
+        writer.write("400 Bad Request\n");
+        return;
+    }
 
     std::string dir = getCompressionDir();
     fs::path filepath = fs::path(dir) / filename;
