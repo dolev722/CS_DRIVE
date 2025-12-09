@@ -60,7 +60,7 @@ std::string Add::compressRLE(const std::string& input) {
 
 // execute method implementation
 void Add::execute(std::string rest_of_line) {
-    // TEMPORARY: Lock for thread-safe file operations
+    // TEMPORARY: lock for thread-safe file operations
     std::lock_guard<std::mutex> lock(global_file_mutex);
     
     std::string str;

@@ -42,7 +42,7 @@ std::string Search::readFile(const std::string& filepath) {
 }
 
 void Search::execute(std::string rest_of_line) {
-    // TEMPORARY: Lock for thread-safe file operations
+    // TEMPORARY: lock for thread-safe file operations
     std::lock_guard<std::mutex> lock(global_file_mutex);
     
     std::string str;
