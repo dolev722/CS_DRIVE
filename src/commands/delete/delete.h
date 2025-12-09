@@ -19,6 +19,7 @@ class Delete : public ICommand {
         Delete(const std::string& filename);
 
         void execute(std::string rest_of_line) override;
+        void execute(std::string rest_of_line, IOutputWriter& output_writer) override;
 };
 
 #endif // DELETE_H

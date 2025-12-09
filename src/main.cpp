@@ -1,7 +1,7 @@
 #include "app.h"       
 #include "IMenu.h"     
 #include "command.h"  
-#include "add.h"       
+#include "post.h"
 #include "get.h"      
 #include "search.h" 
 #include "delete.h"
@@ -12,9 +12,9 @@
 
 int main() {
     std::map<std::string, ICommand*> commands;
-    //"add", "search" "get" is the expected input of the user for this command
-    ICommand* add = new Add();
-    commands["post"] = add;
+    //"post", "search" "get" "delete" is the expected input of the user for this command
+    ICommand* post = new Post();
+    commands["post"] = post;
     ICommand* search = new Search();
     commands["search"] = search;
     ICommand* get = new Get();
@@ -27,4 +27,3 @@ int main() {
     //delete add;
     delete search;
 }
-

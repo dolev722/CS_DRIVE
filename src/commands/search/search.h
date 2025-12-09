@@ -20,6 +20,7 @@ class Search :public ICommand{
         Search(const std::string& filecontext);
         Search() = default;
         void execute(std::string rest_of_line) override;
+        void execute(std::string rest_of_line, IOutputWriter& output_writer) override;
     
 };
 #endif // SEARCH_H

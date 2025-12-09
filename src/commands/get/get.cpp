@@ -25,6 +25,10 @@ std::string Get::getCompressionDir() {
 }
 
 void Get::execute(std::string rest_of_line) {
+    execute(rest_of_line, writer);
+}
+
+void Get::execute(std::string rest_of_line, IOutputWriter& output_writer) {
     // TEMPORARY: lock for thread-safe file operations
     std::lock_guard<std::mutex> lock(global_file_mutex);
     
@@ -33,7 +37,7 @@ void Get::execute(std::string rest_of_line) {
     std::stringstream ss(rest_of_line);
     if (!(ss >> filename)) {
         str += "400 Bad Request\n";
-        writer.write(str);
+        output_writer.write(str);
         return; 
     }
 
@@ -43,7 +47,7 @@ void Get::execute(std::string rest_of_line) {
     // check if file exists
     if (!fs::exists(filepath)) {
         str += "404 Not Found\n";
-        writer.write(str);
+        output_writer.write(str);
         return; 
     }
 
@@ -63,5 +67,5 @@ void Get::execute(std::string rest_of_line) {
         str += decompress(content);
         str += "\n";
     }
-    writer.write(str);
+    output_writer.write(str);
 }

@@ -4,7 +4,7 @@
 #include <sstream>
 #include <cstdlib>
 #include "../src/commands/delete/delete.h"
-#include "../src/commands/add/add.h"   
+#include "../src/commands/post/post.h"
 
 class DeleteCommandTest : public ::testing::Test {
 protected:

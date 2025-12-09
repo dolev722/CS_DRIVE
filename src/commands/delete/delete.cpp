@@ -25,6 +25,10 @@ std::string Delete::getCompressionDir() {
 }
 
 void Delete::execute(std::string rest_of_line) {
+    execute(rest_of_line, writer);
+}
+
+void Delete::execute(std::string rest_of_line, IOutputWriter& output_writer) {
     // TEMPORARY: lock for thread-safe file operations
     std::lock_guard<std::mutex> lock(global_file_mutex);
     
@@ -33,12 +37,12 @@ void Delete::execute(std::string rest_of_line) {
     std::stringstream ss(rest_of_line);
     if (!(ss >> filename)) {
         str += "400 Bad Request\n";
-        writer.write(str);
+        output_writer.write(str);
         return; 
     }
     std::string extra;
     if (ss >> extra) {
-        writer.write("400 Bad Request\n");
+        output_writer.write("400 Bad Request\n");
         return;
     }
 
@@ -48,16 +52,16 @@ void Delete::execute(std::string rest_of_line) {
     // check if file exists
     if (!fs::exists(filepath)) {
         str += "404 Not Found\n";
-        writer.write(str);
+        output_writer.write(str);
         return; 
     }
 
     try {
         fs::remove(filepath);
         str += "204 No Content\n";
-        writer.write(str);
+        output_writer.write(str);
     } catch (...) {
         str = "500 Internal Server Error\n";
-        writer.write(str);
+        output_writer.write(str);
     }
 }

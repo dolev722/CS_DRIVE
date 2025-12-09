@@ -19,6 +19,7 @@ class Get : public ICommand {
         Get(const std::string& filename);
 
         void execute(std::string rest_of_line) override;
+        void execute(std::string rest_of_line, IOutputWriter& output_writer) override;
 };
 
 #endif // GET_H

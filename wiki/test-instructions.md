@@ -1,10 +1,10 @@
 # Test Instructions
 
-## Add Command Tests
+## Post Command Tests
 
 From build directory:
 ```bash
-./add_tests
+./post_tests
 ```
 
 Or use ctest:

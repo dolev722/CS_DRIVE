@@ -17,29 +17,59 @@ add_executable(app_runner
     src/main.cpp
     src/app/app.cpp
     src/app_fields/IMenu.cpp
-    src/commands/add/add.cpp
+    src/commands/post/post.cpp
     src/commands/get/get.cpp
     src/commands/search/search.cpp
     src/commands/delete/delete.cpp
     src/commands/utils/utils.cpp
     src/IO/SocketWriter.cpp
     src/IO/StringWriter.cpp
+    src/utils/file_lock.cpp
 )
 target_include_directories(app_runner PUBLIC 
     src
     src/app
     src/app_fields
-    src/commands/add
+    src/commands/post
     src/commands/get
     src/commands/search
     src/commands/delete
     src/commands/utils
     src/IO
+    src/utils
+)
+
+add_executable(server
+    src/main_server.cpp
+    src/server/TCPServer.cpp
+    src/server/ClientHandler.cpp
+    src/app_fields/SocketMenu.cpp
+    src/commands/post/post.cpp
+    src/commands/get/get.cpp
+    src/commands/search/search.cpp
+    src/commands/delete/delete.cpp
+    src/commands/utils/utils.cpp
+    src/IO/SocketWriter.cpp
+    src/IO/StringWriter.cpp
+    src/utils/file_lock.cpp
+)
+target_include_directories(server PUBLIC 
+    src
+    src/server
+    src/app
+    src/app_fields
+    src/commands/post
+    src/commands/get
+    src/commands/search
+    src/commands/delete
+    src/commands/utils
+    src/IO
+    src/utils
 )
 add_executable(search_tests 
     tests/search_tests.cpp
     src/commands/search/search.cpp
-    src/commands/add/add.cpp
+    src/commands/post/post.cpp
     src/app_fields/IMenu.cpp
     src/commands/utils/utils.cpp
     src/IO/SocketWriter.cpp
@@ -49,7 +79,7 @@ add_executable(search_tests
 target_include_directories(search_tests PUBLIC 
     src 
     src/app_fields
-    src/commands/add
+    src/commands/post
     src/commands/get
     src/commands/search
     src/commands/utils
@@ -63,26 +93,26 @@ include(GoogleTest)
 gtest_discover_tests(search_tests)
 enable_testing()
 
-# build Add command tests
-add_executable(add_tests 
-    tests/add_tests.cpp
-    src/commands/add/add.cpp
+# build Post command tests
+add_executable(post_tests 
+    tests/post_tests.cpp
+    src/commands/post/post.cpp
     src/IO/SocketWriter.cpp
     src/IO/StringWriter.cpp
 )
 
-target_include_directories(add_tests PUBLIC 
+target_include_directories(post_tests PUBLIC 
     src 
     src/app_fields
-    src/commands/add
+    src/commands/post
     src/commands/get
     src/commands/search
     src/commands/utils
     src/IO
 )
-target_link_libraries(add_tests GTest::gtest_main)
+target_link_libraries(post_tests GTest::gtest_main)
 
-gtest_discover_tests(add_tests)
+gtest_discover_tests(post_tests)
 
 add_executable(delete_tests 
     tests/delete_tests.cpp
@@ -96,7 +126,7 @@ add_executable(delete_tests
 target_include_directories(delete_tests PUBLIC 
     src 
     src/app_fields
-    src/commands/add
+    src/commands/post
     src/commands/get
     src/commands/search
     src/commands/delete
@@ -118,7 +148,7 @@ add_executable(get_tests
 target_include_directories(get_tests PUBLIC 
     src 
     src/app_fields
-    src/commands/add
+    src/commands/post
     src/commands/get
     src/commands/search
     src/commands/utils
@@ -166,3 +196,34 @@ target_include_directories(tcpserver_tests PUBLIC
 )
 target_link_libraries(tcpserver_tests GTest::gtest_main)
 gtest_discover_tests(tcpserver_tests)
+
+add_executable(server_integration_tests 
+    tests/server_integration_tests.cpp
+    src/server/TCPServer.cpp
+    src/server/ClientHandler.cpp
+    src/app_fields/SocketMenu.cpp
+    src/commands/post/post.cpp
+    src/commands/get/get.cpp
+    src/commands/delete/delete.cpp
+    src/commands/search/search.cpp
+    src/commands/utils/utils.cpp
+    src/IO/SocketWriter.cpp
+    src/IO/StringWriter.cpp
+    src/utils/file_lock.cpp
+)
+
+target_include_directories(server_integration_tests PUBLIC 
+    src 
+    src/server
+    src/app
+    src/app_fields
+    src/commands/post
+    src/commands/get
+    src/commands/delete
+    src/commands/search
+    src/commands/utils
+    src/IO
+    src/utils
+)
+target_link_libraries(server_integration_tests GTest::gtest_main)
+gtest_discover_tests(server_integration_tests)

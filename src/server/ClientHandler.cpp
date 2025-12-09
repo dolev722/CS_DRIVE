@@ -35,8 +35,8 @@ void ClientHandler::run() {
         
         if (commands.count(task)) {
             try {
-                std::string rest_of_line = menu.writer.readLine(true);
-                commands[task]->execute(rest_of_line);
+                std::string rest_of_line = menu.writer.readLine(false);
+                commands[task]->execute(rest_of_line, menu.writer);
             }
             catch(...){
                 menu.displayError("400 Bad Request\n");

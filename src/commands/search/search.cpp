@@ -42,6 +42,10 @@ std::string Search::readFile(const std::string& filepath) {
 }
 
 void Search::execute(std::string rest_of_line) {
+    execute(rest_of_line, writer);
+}
+
+void Search::execute(std::string rest_of_line, IOutputWriter& output_writer) {
     // TEMPORARY: lock for thread-safe file operations
     std::lock_guard<std::mutex> lock(global_file_mutex);
     
@@ -49,7 +53,7 @@ void Search::execute(std::string rest_of_line) {
     // Empty search string should return nothing
     if (rest_of_line.empty()) {
         str += "400 Bad Request\n";
-        writer.write(str);
+        output_writer.write(str);
         return;
     }
     
@@ -72,7 +76,7 @@ void Search::execute(std::string rest_of_line) {
     }
     str+="200 Ok\n\n";
     if (found_list.empty()){
-        writer.write(str);
+        output_writer.write(str);
         return;
     }
 
@@ -84,5 +88,5 @@ void Search::execute(std::string rest_of_line) {
         }
     }
     str += "\n";
-    writer.write(str);
+    output_writer.write(str);
 }
