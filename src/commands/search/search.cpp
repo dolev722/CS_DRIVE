@@ -12,6 +12,7 @@
 #include "IOutputWriter.h"
 #include "StringWriter.h"
 #include "SocketWriter.h"
+#include "file_lock.h"
 
 Search::Search(const std::string& filecontext) : filecontext(filecontext) {
 }
@@ -41,6 +42,9 @@ std::string Search::readFile(const std::string& filepath) {
 }
 
 void Search::execute(std::string rest_of_line) {
+    // TEMPORARY: Lock for thread-safe file operations
+    std::lock_guard<std::mutex> lock(global_file_mutex);
+    
     std::string str;
     // Empty search string should return nothing
     if (rest_of_line.empty()) {

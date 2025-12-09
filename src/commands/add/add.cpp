@@ -8,6 +8,7 @@
 #include <string>
 #include <memory>
 #include "SocketWriter.h"
+#include "file_lock.h"
 
 namespace fs = std::filesystem;
 // constructor
@@ -59,6 +60,9 @@ std::string Add::compressRLE(const std::string& input) {
 
 // execute method implementation
 void Add::execute(std::string rest_of_line) {
+    // TEMPORARY: Lock for thread-safe file operations
+    std::lock_guard<std::mutex> lock(global_file_mutex);
+    
     std::string str;
     std::stringstream ss(rest_of_line); 
     if (!(ss >> filename)) {

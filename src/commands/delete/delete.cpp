@@ -10,6 +10,7 @@
 #include "IOutputWriter.h"
 #include "StringWriter.h"
 #include "SocketWriter.h"
+#include "file_lock.h"
 
 namespace fs = std::filesystem;
 Delete::Delete(const std::string& filename) : filename(filename) {}
@@ -24,6 +25,9 @@ std::string Delete::getCompressionDir() {
 }
 
 void Delete::execute(std::string rest_of_line) {
+    // TEMPORARY: Lock for thread-safe file operations
+    std::lock_guard<std::mutex> lock(global_file_mutex);
+    
     std::string str;
     // parse filename
     std::stringstream ss(rest_of_line);
@@ -57,4 +61,3 @@ void Delete::execute(std::string rest_of_line) {
         writer.write(str);
     }
 }
-

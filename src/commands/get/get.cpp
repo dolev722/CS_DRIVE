@@ -10,6 +10,7 @@
 #include "IOutputWriter.h"
 #include "StringWriter.h"
 #include "SocketWriter.h"
+#include "file_lock.h"
 
 namespace fs = std::filesystem;
 Get::Get(const std::string& filename) : filename(filename) {}
@@ -24,6 +25,9 @@ std::string Get::getCompressionDir() {
 }
 
 void Get::execute(std::string rest_of_line) {
+    // TEMPORARY: Lock for thread-safe file operations
+    std::lock_guard<std::mutex> lock(global_file_mutex);
+    
     std::string str;
     // parse filename
     std::stringstream ss(rest_of_line);
@@ -61,4 +65,3 @@ void Get::execute(std::string rest_of_line) {
     }
     writer.write(str);
 }
-

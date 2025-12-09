@@ -154,3 +154,15 @@ target_include_directories(socketwriter_tests PUBLIC
 )
 target_link_libraries(socketwriter_tests GTest::gtest_main)
 gtest_discover_tests(socketwriter_tests)
+
+add_executable(tcpserver_tests 
+    tests/tcpserver_tests.cpp
+    src/server/TCPServer.cpp
+)
+
+target_include_directories(tcpserver_tests PUBLIC 
+    src 
+    src/server
+)
+target_link_libraries(tcpserver_tests GTest::gtest_main)
+gtest_discover_tests(tcpserver_tests)
