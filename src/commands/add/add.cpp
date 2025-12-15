@@ -10,10 +10,9 @@
 #include "SocketWriter.h"
 
 namespace fs = std::filesystem;
-// constructor
-Add::Add(const std::string& filename, const std::string& text) 
-    : filename(filename), text(text) {
-}
+
+// Constructor injection: Initialize with the shared filemanager
+Add::Add(std::shared_ptr<filemanager> fm) : fm(fm) {}
 
 std::string Add::compressRLE(const std::string& input) {
     // edge case - empty string
@@ -25,7 +24,7 @@ std::string Add::compressRLE(const std::string& input) {
     char curr_char = input[0];
     int count = 1;
 
-    // iterate through the rest of the input stringf
+    // iterate through the rest of the input string
     for (size_t i = 1; i < input.length(); i++) {
         // if we're below count of 9 and same char, keep counting
         if (input[i] == curr_char && count < 9){
@@ -44,18 +43,6 @@ std::string Add::compressRLE(const std::string& input) {
     compressed += std::to_string(count) + curr_char;
     return compressed;
 }
-
-    std::string Add::getCompressionDir() {
-        // get env variable
-        const char* dir = std::getenv("COMPRESSION_DIR");
-
-        // return directory path or current dir if environment variable not set
-        if (dir != nullptr) {
-            return std::string(dir);
-        } else {
-            return ".";
-        }
-    }
 
 // execute method implementation
 void Add::execute(std::string rest_of_line) {
@@ -78,25 +65,18 @@ void Add::execute(std::string rest_of_line) {
     } else {
         text = "";
     }
+    
+    // Compress the text using the RLE algorithm
     std::string compressed_text = compressRLE(text);
 
-    // get directory and construct full path
-    std::string dir = getCompressionDir();
-    std::string filepath = dir + "/" + filename;
-
-    // check if file already exists - if so, this is an invalid command, return early
-    if (std::filesystem::exists(filepath)) {
-        str += "404 Not Found\n";
-        writer.write(str);
-        return;
-    }
-
-    // write compressed text to file
-    std::ofstream file(filepath);
-    if (file.is_open()) {
-        file << compressed_text;
+    // Delegate write operation to the thread-safe filemanager
+    // returns true if successful, false if file already exists
+    if (fm->writeFile(filename, compressed_text)) {
         str += "201 Created\n";
-        file.close();
+    } else {
+        // File exists or could not be opened
+        str += "404 Not Found\n";
     }
+    
     writer.write(str);
 }
