@@ -37,9 +37,9 @@ protected:
 
 // Test that nextCommand returns user input correctly
 TEST_F(MenuTest, NextCommandReturnsInput) {
-    setInput("add");
+    setInput("post");
     std::string result = menu.nextCommand();
-    EXPECT_EQ(result, "add");
+    EXPECT_EQ(result, "post");
 }
 
 // Test with different command
@@ -81,18 +81,18 @@ TEST_F(MenuTest, DisplayErrorLongMessage) {
 
 // Test multiple consecutive commands
 TEST_F(MenuTest, MultipleCommands) {
-    setInput("add\nget\nsearch");
+    setInput("post\nget\nsearch");
     
-    EXPECT_EQ(menu.nextCommand(), "add");
+    EXPECT_EQ(menu.nextCommand(), "post");
     EXPECT_EQ(menu.nextCommand(), "get");
     EXPECT_EQ(menu.nextCommand(), "search");
 }
 
 // Test command with whitespace
 TEST_F(MenuTest, CommandWithWhitespace) {
-    setInput("  add  ");
+    setInput("  post  ");
     std::string result = menu.nextCommand();
-    EXPECT_EQ(result, "add");
+    EXPECT_EQ(result, "post");
 }
 
 // Test single character command
