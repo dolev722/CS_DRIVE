@@ -39,6 +39,9 @@ target_include_directories(app_runner PUBLIC
     src/IO
 )
 
+find_package(Threads REQUIRED)
+target_link_libraries(app_runner PRIVATE Threads::Threads)
+
 enable_testing()
 include(GoogleTest)
 
@@ -64,7 +67,7 @@ target_include_directories(search_tests PUBLIC
     src/commands/utils
     src/IO
 )
-target_link_libraries(search_tests GTest::gtest_main)
+target_link_libraries(search_tests GTest::gtest_main Threads::Threads)
 gtest_discover_tests(search_tests)
 
 # 2. Add Tests
@@ -85,7 +88,7 @@ target_include_directories(add_tests PUBLIC
     src/commands/utils
     src/IO
 )
-target_link_libraries(add_tests GTest::gtest_main)
+target_link_libraries(add_tests GTest::gtest_main Threads::Threads)
 gtest_discover_tests(add_tests)
 
 # 3. Delete Tests
@@ -108,7 +111,7 @@ target_include_directories(delete_tests PUBLIC
     src/commands/utils
     src/IO
 )
-target_link_libraries(delete_tests GTest::gtest_main)
+target_link_libraries(delete_tests GTest::gtest_main Threads::Threads)
 gtest_discover_tests(delete_tests)
 
 # 4. Get Tests
@@ -130,7 +133,7 @@ target_include_directories(get_tests PUBLIC
     src/commands/utils
     src/IO
 )
-target_link_libraries(get_tests GTest::gtest_main)
+target_link_libraries(get_tests GTest::gtest_main Threads::Threads)
 gtest_discover_tests(get_tests)
 
 # 5. Menu Tests
@@ -158,5 +161,5 @@ target_include_directories(filemanager_tests PUBLIC
     src 
     src/commands/utils
 )
-target_link_libraries(filemanager_tests GTest::gtest_main)
+target_link_libraries(filemanager_tests GTest::gtest_main Threads::Threads)
 gtest_discover_tests(filemanager_tests)
