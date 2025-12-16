@@ -7,6 +7,7 @@
 namespace fs = std::filesystem;
 
 filemanager::filemanager() {
+    // Get compression dir from env or default to current
     const char* dir = std::getenv("COMPRESSION_DIR");
     compression_dir = (dir != nullptr) ? std::string(dir) : ".";
 }
@@ -24,10 +25,16 @@ bool filemanager::writeFile(const std::string& filename, const std::string& cont
     std::lock_guard<std::mutex> lock(file_mutex);
     std::string path = getFilePath(filename);
     
-    if (fs::exists(path)) return false; 
-    
+    // Check existence first to prevent overwriting
+    if (fs::exists(path)) {
+        return false;
+    }
+
     std::ofstream file(path);
-    if (!file.is_open()) return false;
+    
+    if (!file.is_open()) {
+        return false;
+    }
     
     file << content;
     return true;
@@ -54,8 +61,14 @@ bool filemanager::deleteFile(const std::string& filename) {
     
     if (!fs::exists(path)) return false;
 
-    // fs::remove throws on failure
-    fs::remove(path);
+    std::error_code ec;
+    
+    // safe delete, check ec instead of catching exception
+    fs::remove(path, ec);
+    
+    if (ec) {
+        return false;
+    }
     
     return true;
 }
@@ -64,12 +77,17 @@ std::vector<std::string> filemanager::listFiles() const {
     std::lock_guard<std::mutex> lock(file_mutex);
     std::vector<std::string> files;
     
-    if (fs::exists(compression_dir)) {
-        for (const auto& entry : fs::directory_iterator(compression_dir)) {
-            if (entry.is_regular_file()) {
-                files.push_back(entry.path().filename().string());
+    try {
+        if (fs::exists(compression_dir)) {
+            for (const auto& entry : fs::directory_iterator(compression_dir)) {
+                if (entry.is_regular_file()) {
+                    files.push_back(entry.path().filename().string());
+                }
             }
         }
+    } catch (const fs::filesystem_error& e) {
+        // avoid crash if dir access fails
+        return {};
     }
     return files;
 }
