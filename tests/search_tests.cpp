@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 #include "../src/commands/search/search.h"
-#include "../src/commands/post/post.h"
+#include "../src/commands/add/add.h"
 #include "../src/commands/get/get.h"
 #include "../src/commands/utils/filemanager.h"
 #include <filesystem>
