@@ -26,7 +26,6 @@ add_executable(app_runner
     src/commands/utils/filemanager.cpp
     src/IO/SocketWriter.cpp
     src/IO/StringWriter.cpp
-    src/utils/file_lock.cpp
 )
 target_include_directories(app_runner PUBLIC 
     src
@@ -38,7 +37,6 @@ target_include_directories(app_runner PUBLIC
     src/commands/delete
     src/commands/utils
     src/IO
-    src/utils
 )
 
 add_executable(server
@@ -54,7 +52,6 @@ add_executable(server
     src/commands/utils/filemanager.cpp
     src/IO/SocketWriter.cpp
     src/IO/StringWriter.cpp
-    src/utils/file_lock.cpp
 )
 target_include_directories(server PUBLIC 
     src
@@ -67,7 +64,6 @@ target_include_directories(server PUBLIC
     src/commands/delete
     src/commands/utils
     src/IO
-    src/utils
 )
 
 find_package(Threads REQUIRED)
@@ -220,7 +216,6 @@ add_executable(server_integration_tests
     src/commands/utils/filemanager.cpp
     src/IO/SocketWriter.cpp
     src/IO/StringWriter.cpp
-    src/utils/file_lock.cpp
 )
 
 target_include_directories(server_integration_tests PUBLIC 
@@ -234,7 +229,6 @@ target_include_directories(server_integration_tests PUBLIC
     src/commands/search
     src/commands/utils
     src/IO
-    src/utils
 )
 target_link_libraries(server_integration_tests GTest::gtest_main)
 gtest_discover_tests(server_integration_tests)

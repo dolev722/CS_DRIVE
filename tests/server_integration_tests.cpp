@@ -245,3 +245,127 @@ TEST_F(ServerIntegrationTest, MultipleConcurrentClientsTest) {
     // all clients should succeed
     EXPECT_EQ(success_count.load(), num_clients);
 }
+
+// test race condition - two clients try to create same file
+TEST_F(ServerIntegrationTest, FileCreationRaceConditionTest) {
+    std::atomic<int> created_count{0};
+    std::atomic<int> failed_count{0};
+    
+    std::thread t1([&]() {
+        int sock = createClientSocket(TEST_PORT);
+        if (sock < 0) return;
+        
+        std::string response = sendCommandAndReceive(sock, "POST racefile test\n");
+        if (response.find("201 Created") != std::string::npos) {
+            created_count++;
+        } else if (response.find("404 Not Found") != std::string::npos) {
+            failed_count++;
+        }
+        close(sock);
+    });
+    
+    std::thread t2([&]() {
+        int sock = createClientSocket(TEST_PORT);
+        if (sock < 0) return;
+        
+        std::string response = sendCommandAndReceive(sock, "POST racefile test\n");
+        if (response.find("201 Created") != std::string::npos) {
+            created_count++;
+        } else if (response.find("404 Not Found") != std::string::npos) {
+            failed_count++;
+        }
+        close(sock);
+    });
+    
+    t1.join();
+    t2.join();
+    
+    // Exactly one should succeed, one should fail
+    EXPECT_EQ(created_count.load(), 1) << "Expected exactly one successful creation";
+    EXPECT_EQ(failed_count.load(), 1) << "Expected exactly one failure";
+    
+    // cleanup
+    int sock = createClientSocket(TEST_PORT);
+    sendCommandAndReceive(sock, "DELETE racefile\n");
+    close(sock);
+}
+
+// test posting duplicate file fails
+TEST_F(ServerIntegrationTest, PostDuplicateFileTest) {
+    int sock = createClientSocket(TEST_PORT);
+    ASSERT_NE(sock, -1) << "Failed to connect to server";
+    
+    // First POST should succeed
+    std::string r1 = sendCommandAndReceive(sock, "POST duplicate data1\n");
+    EXPECT_TRUE(r1.find("201 Created") != std::string::npos);
+    
+    // Second POST with same filename should fail
+    std::string r2 = sendCommandAndReceive(sock, "POST duplicate data2\n");
+    EXPECT_TRUE(r2.find("404 Not Found") != std::string::npos);
+    
+    // Verify original content wasn't overwritten
+    std::string r3 = sendCommandAndReceive(sock, "GET duplicate\n");
+    EXPECT_TRUE(r3.find("data1") != std::string::npos);
+    EXPECT_TRUE(r3.find("data2") == std::string::npos);
+    
+    // cleanup
+    sendCommandAndReceive(sock, "DELETE duplicate\n");
+    close(sock);
+}
+
+// test search by filename
+TEST_F(ServerIntegrationTest, SearchByFilenameTest) {
+    int sock = createClientSocket(TEST_PORT);
+    ASSERT_NE(sock, -1) << "Failed to connect to server";
+    
+    // Create file with specific name
+    sendCommandAndReceive(sock, "POST uniquename content\n");
+    
+    // Search for part of filename
+    std::string response = sendCommandAndReceive(sock, "search unique\n");
+    EXPECT_TRUE(response.find("200 Ok") != std::string::npos);
+    EXPECT_TRUE(response.find("uniquename") != std::string::npos);
+    
+    // cleanup
+    sendCommandAndReceive(sock, "DELETE uniquename\n");
+    close(sock);
+}
+
+// test empty content
+TEST_F(ServerIntegrationTest, EmptyContentTest) {
+    int sock = createClientSocket(TEST_PORT);
+    ASSERT_NE(sock, -1) << "Failed to connect to server";
+    
+    // POST with empty content (just filename + space)
+    std::string r1 = sendCommandAndReceive(sock, "POST emptyfile \n");
+    EXPECT_TRUE(r1.find("201 Created") != std::string::npos);
+    
+    // GET should return 200 Ok with empty body
+    std::string r2 = sendCommandAndReceive(sock, "GET emptyfile\n");
+    EXPECT_TRUE(r2.find("200 Ok") != std::string::npos);
+    
+    // cleanup
+    sendCommandAndReceive(sock, "DELETE emptyfile\n");
+    close(sock);
+}
+
+// test case insensitivity of commands
+TEST_F(ServerIntegrationTest, CaseInsensitiveCommandsTest) {
+    int sock = createClientSocket(TEST_PORT);
+    ASSERT_NE(sock, -1) << "Failed to connect to server";
+    
+    // Test various case combinations
+    std::string r1 = sendCommandAndReceive(sock, "post casetest data\n");
+    EXPECT_TRUE(r1.find("201 Created") != std::string::npos);
+    
+    std::string r2 = sendCommandAndReceive(sock, "GET casetest\n");
+    EXPECT_TRUE(r2.find("200 Ok") != std::string::npos);
+    
+    std::string r3 = sendCommandAndReceive(sock, "SEARCH data\n");
+    EXPECT_TRUE(r3.find("200 Ok") != std::string::npos);
+    
+    std::string r4 = sendCommandAndReceive(sock, "DeLeTe casetest\n");
+    EXPECT_TRUE(r4.find("204 No Content") != std::string::npos);
+    
+    close(sock);
+}
