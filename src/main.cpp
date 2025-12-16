@@ -1,7 +1,7 @@
 #include "app.h"       
 #include "IMenu.h"     
 #include "command.h"  
-#include "post.h"
+#include "add.h"
 #include "get.h"      
 #include "search.h" 
 #include "delete.h"

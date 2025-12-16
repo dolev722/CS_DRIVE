@@ -6,7 +6,7 @@
 class IOutputWriter;
 
 /*
- * Interface for all three commands (post, get, search)
+ * Interface for all three commands (add, get, search)
  * Each command will implement the execute method 
  */
 class ICommand {
