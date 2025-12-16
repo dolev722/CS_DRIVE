@@ -52,6 +52,8 @@ void Add::execute(std::string rest_of_line) {
 // execute method with custom output writer
 void Add::execute(std::string rest_of_line, IOutputWriter& output_writer) {
     std::string str;
+    std::string filename;
+    std::string text;
     std::stringstream ss(rest_of_line); 
     if (!(ss >> filename)) {
         str += "404 Not Found\n";

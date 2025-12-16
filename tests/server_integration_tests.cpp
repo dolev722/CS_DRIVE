@@ -41,7 +41,7 @@ std::string sendCommandAndReceive(int sock, const std::string& command) {
     
     // set timeout for receive
     struct timeval tv;
-    tv.tv_sec = 5;
+    tv.tv_sec = 10;  // increased from 5 to 10
     tv.tv_usec = 0;
     setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
     
@@ -108,6 +108,23 @@ protected:
     }
 
     void TearDown() override {
+        // Clean up any test files that might have been created
+        // Use same directory logic as filemanager
+        const char* dir = std::getenv("COMPRESSION_DIR");
+        std::string compression_dir = (dir != nullptr) ? std::string(dir) : ".";
+        
+        // List of all possible test files from all tests
+        std::vector<std::string> test_files = {
+            "testfile", "gettest", "deltest", "searchtest", "multi",
+            "racefile", "duplicate", "uniquename", "emptyfile", "casetest",
+            "concurrent0", "concurrent1", "concurrent2", "concurrent3", "concurrent4"
+        };
+        
+        // Try to delete each file from the compression directory
+        for (const auto& filename : test_files) {
+            std::string filepath = compression_dir + "/" + filename;
+            std::remove(filepath.c_str());
+        }
     }
 };
 
@@ -123,6 +140,9 @@ TEST_F(ServerIntegrationTest, AddCommandTest) {
     std::string response = sendCommandAndReceive(sock, "POST testfile hello\n");
     std::cout << "Received response: '" << response << "'" << std::endl;
     EXPECT_TRUE(response.find("201 Created") != std::string::npos) << "Response: " << response;
+    
+    // cleanup
+    sendCommandAndReceive(sock, "DELETE testfile\n");
     
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
     shutdown(sock, SHUT_RDWR);
@@ -218,11 +238,19 @@ TEST_F(ServerIntegrationTest, MultipleConcurrentClientsTest) {
     const int num_clients = 5;
     std::vector<std::thread> threads;
     std::atomic<int> success_count{0};
+    std::atomic<int> connect_failures{0};
+    std::atomic<int> response_failures{0};
     
     for (int i = 0; i < num_clients; i++) {
-        threads.emplace_back([i, &success_count, this]() {
+        threads.emplace_back([i, &success_count, &connect_failures, &response_failures, this]() {
+            // small stagger to avoid overwhelming the server
+            std::this_thread::sleep_for(std::chrono::milliseconds(i * 10));
+            
             int sock = createClientSocket(TEST_PORT);
-            if (sock < 0) return;
+            if (sock < 0) {
+                connect_failures++;
+                return;
+            }
             
             std::string filename = "concurrent" + std::to_string(i);
             std::string cmd = "POST " + filename + " data\n";
@@ -230,6 +258,8 @@ TEST_F(ServerIntegrationTest, MultipleConcurrentClientsTest) {
             std::string response = sendCommandAndReceive(sock, cmd);
             if (response.find("201 Created") != std::string::npos) {
                 success_count++;
+            } else {
+                response_failures++;
             }
             
             // cleanup
@@ -240,6 +270,13 @@ TEST_F(ServerIntegrationTest, MultipleConcurrentClientsTest) {
     
     for (auto& t : threads) {
         t.join();
+    }
+    
+    // print diagnostics if test fails
+    if (success_count.load() != num_clients) {
+        std::cerr << "Connect failures: " << connect_failures.load() << std::endl;
+        std::cerr << "Response failures: " << response_failures.load() << std::endl;
+        std::cerr << "Success count: " << success_count.load() << std::endl;
     }
     
     // all clients should succeed

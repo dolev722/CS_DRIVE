@@ -13,7 +13,6 @@ class Get : public ICommand {
     private:
         StringWriter writer;
         std::shared_ptr<filemanager> fm;
-        std::string filename;
     
     public:
         Get(std::shared_ptr<filemanager> fm);

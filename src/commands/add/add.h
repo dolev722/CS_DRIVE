@@ -12,8 +12,6 @@ class Add : public ICommand {
     private:
         StringWriter writer;
         std::shared_ptr<filemanager> fm;
-        std::string filename;
-        std::string text;
 
         // compress text using RLE algorithm, single digit-letter pairs
         std::string compressRLE(const std::string& input);

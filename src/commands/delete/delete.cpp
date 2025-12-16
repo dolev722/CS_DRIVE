@@ -9,6 +9,7 @@ void Delete::execute(std::string rest_of_line) {
 }
 
 void Delete::execute(std::string rest_of_line, IOutputWriter& output_writer) {
+    std::string filename;
     std::stringstream ss(rest_of_line);
     
     if (!(ss >> filename)) {

@@ -11,6 +11,7 @@ void Get::execute(std::string rest_of_line) {
 
 void Get::execute(std::string rest_of_line, IOutputWriter& output_writer) {
     std::string str;
+    std::string filename;
     std::stringstream ss(rest_of_line);
     
     if (!(ss >> filename)) {

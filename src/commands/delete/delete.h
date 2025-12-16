@@ -13,7 +13,6 @@ class Delete : public ICommand {
     private:
         StringWriter writer;
         std::shared_ptr<filemanager> fm;
-        std::string filename;
     
     public:
         // Constructor accepting shared filemanager
