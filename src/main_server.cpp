@@ -1,15 +1,17 @@
 #include "TCPServer.h"
 #include "ClientHandler.h"
 #include "command.h"
-#include "add.h"
-#include "get.h"
-#include "search.h"
-#include "delete.h"
+#include "commands/add/add.h"
+#include "commands/get/get.h"
+#include "commands/search/search.h"
+#include "commands/delete/delete.h"
+#include "commands/utils/filemanager.h"
 #include <iostream>
 #include <thread>
 #include <map>
 #include <string>
 #include <cstdlib>
+#include <memory>
 
 int main(int argc, char* argv[]) {
     // check command line arguments
@@ -25,12 +27,15 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    // Initialize the shared filemanager instance to ensure a single mutex for all threads
+    std::shared_ptr<filemanager> fm = std::make_shared<filemanager>();
+
     // create command map
     std::map<std::string, ICommand*> commands;
-    commands["post"] = new Add();
-    commands["search"] = new Search();
-    commands["get"] = new Get();
-    commands["delete"] = new Delete();
+    commands["post"] = new Add(fm);
+    commands["search"] = new Search(fm);
+    commands["get"] = new Get(fm);
+    commands["delete"] = new Delete(fm);
 
     // create and start TCP server
     TCPServer server(port);

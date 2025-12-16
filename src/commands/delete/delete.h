@@ -20,6 +20,7 @@ class Delete : public ICommand {
         Delete(std::shared_ptr<filemanager> fm);
 
         void execute(std::string rest_of_line) override;
+        void execute(std::string rest_of_line, IOutputWriter& output_writer) override;
 };
 
 #endif // DELETE_H

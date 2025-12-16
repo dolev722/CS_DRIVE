@@ -1,10 +1,10 @@
 #include "app.h"       
 #include "IMenu.h"     
 #include "command.h"  
-#include "add.h"
-#include "get.h"      
-#include "search.h" 
-#include "delete.h"
+#include "commands/add/add.h"
+#include "commands/get/get.h"      
+#include "commands/search/search.h" 
+#include "commands/delete/delete.h"
 #include "commands/utils/filemanager.h"
 #include <iostream>
 #include <map>

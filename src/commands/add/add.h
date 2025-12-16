@@ -24,6 +24,7 @@ class Add : public ICommand {
 
         // implement the execute method from ICommand for add command
         void execute(std::string rest_of_line) override;
+        void execute(std::string rest_of_line, IOutputWriter& output_writer) override;
 };
 
 #endif // ADD_H

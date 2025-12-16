@@ -67,12 +67,15 @@ protected:
         server_thread = new std::thread([]() {
             std::cout << "[SERVER] Starting server on port " << TEST_PORT << std::endl;
             
+            // Initialize shared filemanager
+            std::shared_ptr<filemanager> fm = std::make_shared<filemanager>();
+            
             // create command map
             std::map<std::string, ICommand*> commands;
-            commands["post"] = new Add();
-            commands["search"] = new Search();
-            commands["get"] = new Get();
-            commands["delete"] = new Delete();
+            commands["post"] = new Add(fm);
+            commands["search"] = new Search(fm);
+            commands["get"] = new Get(fm);
+            commands["delete"] = new Delete(fm);
             
             // create and start server
             TCPServer server(TEST_PORT);

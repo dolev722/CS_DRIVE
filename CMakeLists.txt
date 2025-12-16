@@ -51,6 +51,7 @@ add_executable(server
     src/commands/search/search.cpp
     src/commands/delete/delete.cpp
     src/commands/utils/utils.cpp
+    src/commands/utils/filemanager.cpp
     src/IO/SocketWriter.cpp
     src/IO/StringWriter.cpp
     src/utils/file_lock.cpp
@@ -216,6 +217,7 @@ add_executable(server_integration_tests
     src/commands/delete/delete.cpp
     src/commands/search/search.cpp
     src/commands/utils/utils.cpp
+    src/commands/utils/filemanager.cpp
     src/IO/SocketWriter.cpp
     src/IO/StringWriter.cpp
     src/utils/file_lock.cpp
