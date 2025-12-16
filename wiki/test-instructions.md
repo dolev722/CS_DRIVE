@@ -4,7 +4,7 @@
 
 From build directory:
 ```bash
-./post_tests
+./add_tests
 ```
 
 Or use ctest:

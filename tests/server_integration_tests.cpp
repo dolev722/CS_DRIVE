@@ -11,7 +11,7 @@
 #include "TCPServer.h"
 #include "ClientHandler.h"
 #include "command.h"
-#include "post.h"
+#include "add.h"
 #include "get.h"
 #include "delete.h"
 #include "search.h"
@@ -69,7 +69,7 @@ protected:
             
             // create command map
             std::map<std::string, ICommand*> commands;
-            commands["post"] = new Post();
+            commands["post"] = new Add();
             commands["search"] = new Search();
             commands["get"] = new Get();
             commands["delete"] = new Delete();
@@ -112,7 +112,7 @@ protected:
 std::thread* ServerIntegrationTest::server_thread = nullptr;
 
 // test post command creates file
-TEST_F(ServerIntegrationTest, PostCommandTest) {
+TEST_F(ServerIntegrationTest, AddCommandTest) {
     int sock = createClientSocket(TEST_PORT);
     ASSERT_NE(sock, -1) << "Failed to connect to server";
     

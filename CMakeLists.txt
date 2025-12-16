@@ -18,7 +18,7 @@ add_executable(app_runner
     src/main.cpp
     src/app/app.cpp
     src/app_fields/IMenu.cpp
-    src/commands/post/post.cpp
+    src/commands/add/add.cpp
     src/commands/get/get.cpp
     src/commands/search/search.cpp
     src/commands/delete/delete.cpp
@@ -32,7 +32,7 @@ target_include_directories(app_runner PUBLIC
     src
     src/app
     src/app_fields
-    src/commands/post
+    src/commands/add
     src/commands/get
     src/commands/search
     src/commands/delete
@@ -46,7 +46,7 @@ add_executable(server
     src/server/TCPServer.cpp
     src/server/ClientHandler.cpp
     src/app_fields/SocketMenu.cpp
-    src/commands/post/post.cpp
+    src/commands/add/add.cpp
     src/commands/get/get.cpp
     src/commands/search/search.cpp
     src/commands/delete/delete.cpp
@@ -60,7 +60,7 @@ target_include_directories(server PUBLIC
     src/server
     src/app
     src/app_fields
-    src/commands/post
+    src/commands/add
     src/commands/get
     src/commands/search
     src/commands/delete
@@ -81,7 +81,7 @@ include(GoogleTest)
 add_executable(search_tests 
     tests/search_tests.cpp
     src/commands/search/search.cpp
-    src/commands/post/post.cpp
+    src/commands/add/add.cpp
     src/app_fields/IMenu.cpp
     src/commands/utils/utils.cpp
     src/commands/utils/filemanager.cpp
@@ -91,7 +91,7 @@ add_executable(search_tests
 target_include_directories(search_tests PUBLIC 
     src 
     src/app_fields
-    src/commands/post
+    src/commands/add
     src/commands/get
     src/commands/search
     src/commands/utils
@@ -112,7 +112,7 @@ add_executable(add_tests
 target_include_directories(add_tests PUBLIC 
     src 
     src/app_fields
-    src/commands/post
+    src/commands/add
     src/commands/get
     src/commands/search
     src/commands/utils
@@ -134,7 +134,7 @@ add_executable(delete_tests
 target_include_directories(delete_tests PUBLIC 
     src 
     src/app_fields
-    src/commands/post
+    src/commands/add
     src/commands/get
     src/commands/search
     src/commands/delete
@@ -157,7 +157,7 @@ add_executable(get_tests
 target_include_directories(get_tests PUBLIC 
     src 
     src/app_fields
-    src/commands/post
+    src/commands/add
     src/commands/get
     src/commands/search
     src/commands/utils
@@ -211,7 +211,7 @@ add_executable(server_integration_tests
     src/server/TCPServer.cpp
     src/server/ClientHandler.cpp
     src/app_fields/SocketMenu.cpp
-    src/commands/post/post.cpp
+    src/commands/add/add.cpp
     src/commands/get/get.cpp
     src/commands/delete/delete.cpp
     src/commands/search/search.cpp
@@ -226,7 +226,7 @@ target_include_directories(server_integration_tests PUBLIC
     src/server
     src/app
     src/app_fields
-    src/commands/post
+    src/commands/add
     src/commands/get
     src/commands/delete
     src/commands/search

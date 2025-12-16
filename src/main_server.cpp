@@ -1,7 +1,7 @@
 #include "TCPServer.h"
 #include "ClientHandler.h"
 #include "command.h"
-#include "post.h"
+#include "add.h"
 #include "get.h"
 #include "search.h"
 #include "delete.h"
@@ -27,7 +27,7 @@ int main(int argc, char* argv[]) {
 
     // create command map
     std::map<std::string, ICommand*> commands;
-    commands["post"] = new Post();
+    commands["post"] = new Add();
     commands["search"] = new Search();
     commands["get"] = new Get();
     commands["delete"] = new Delete();
