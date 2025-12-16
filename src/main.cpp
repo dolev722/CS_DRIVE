@@ -5,25 +5,31 @@
 #include "get.h"      
 #include "search.h" 
 #include "delete.h"
+#include "commands/utils/filemanager.h"
 #include <iostream>
 #include <map>
 #include <string>
 #include <memory>
 
 int main() {
+    // Initialize the shared filemanager instance to ensure a single mutex for all threads
+    std::shared_ptr<filemanager> fm = std::make_shared<filemanager>();
+
     std::map<std::string, ICommand*> commands;
-    //"post", "search" "get" "delete" is the expected input of the user for this command
-    ICommand* post = new Post();
-    commands["post"] = post;
-    ICommand* search = new Search();
-    commands["search"] = search;
-    ICommand* get = new Get();
-    commands["get"] = get;
-    ICommand* deleteCmd = new Delete();
-    commands["delete"] = deleteCmd;
+
+    // Inject the shared filemanager into every command
+    // This ensures all commands share the same lock
+    commands["post"] = new Add(fm);
+    commands["search"] = new Search(fm);
+    commands["get"] = new Get(fm);
+    commands["delete"] = new Delete(fm);
+    
     IMenu menu;
     App app(&menu, commands);
     app.run();
-    //delete add;
-    delete search;
+
+    // Clean up memory
+    for (auto& pair : commands) {
+        delete pair.second;
+    }
 }

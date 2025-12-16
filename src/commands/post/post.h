@@ -1,32 +1,29 @@
-#ifndef POST_H
-#define POST_H
+#ifndef ADD_H
+#define ADD_H
 #include "IOutputWriter.h"
 #include "StringWriter.h"
 #include "SocketWriter.h"
 #include "../../app_fields/command.h"
+#include "../utils/filemanager.h"
 #include <string>
 #include <memory>
 
-class Post : public ICommand {
+class Add : public ICommand {
     private:
         StringWriter writer;
+        std::shared_ptr<filemanager> fm;
         std::string filename;
         std::string text;
 
         // compress text using RLE algorithm, single digit-letter pairs
         std::string compressRLE(const std::string& input);
-
-        // get directory path from the environment variable COMPRESSION_DIR
-        std::string getCompressionDir();
     
     public:
-        Post() = default;
-        // constructor, receives filename and text to be compressed
-        Post(const std::string& filename, const std::string& text);
+        // constructor, receives shared file manager for thread safety
+        Add(std::shared_ptr<filemanager> fm);
 
-        // implement the execute method from ICommand for post command
+        // implement the execute method from ICommand for add command
         void execute(std::string rest_of_line) override;
-        void execute(std::string rest_of_line, IOutputWriter& output_writer) override;
 };
 
-#endif // POST_H
+#endif // ADD_H
