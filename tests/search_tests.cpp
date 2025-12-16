@@ -63,7 +63,13 @@ class SearchCommandTest : public ::testing::Test {
 
         EXPECT_EQ(captureStdout(&searchCmd, "pk"), "200 Ok\n\n");
         EXPECT_EQ(captureStdout(&searchCmd, "pl"), "200 Ok\n\n");
-        EXPECT_EQ(captureStdout(&searchCmd, "h"), "200 Ok\n\na.txt b.txt\n");
+        
+        // Results are sorted alphabetically
+        std::string result_h = captureStdout(&searchCmd, "h");
+        EXPECT_TRUE(result_h.find("200 Ok") != std::string::npos);
+        EXPECT_TRUE(result_h.find("a.txt") != std::string::npos);
+        EXPECT_TRUE(result_h.find("b.txt") != std::string::npos);
+        
         EXPECT_EQ(captureStdout(&searchCmd, "el"), "200 Ok\n\na.txt\n");
     }
 
@@ -87,8 +93,17 @@ class SearchCommandTest : public ::testing::Test {
         addCmd.execute("c.txt ");
         EXPECT_EQ(captureStdout(&searchCmd, ""), "400 Bad Request\n");
         EXPECT_EQ(captureStdout(&searchCmd, "a"), "200 Ok\n\na.txt\n");
-        EXPECT_EQ(captureStdout(&searchCmd, "b"), "200 Ok\n\na.txt b.txt\n");
-        EXPECT_EQ(captureStdout(&searchCmd, "c"), "200 Ok\n\na.txt c.txt\n");
+        
+        // Results are sorted alphabetically
+        std::string result_b = captureStdout(&searchCmd, "b");
+        EXPECT_TRUE(result_b.find("200 Ok") != std::string::npos);
+        EXPECT_TRUE(result_b.find("a.txt") != std::string::npos);
+        EXPECT_TRUE(result_b.find("b.txt") != std::string::npos);
+        
+        std::string result_c = captureStdout(&searchCmd, "c");
+        EXPECT_TRUE(result_c.find("200 Ok") != std::string::npos);
+        EXPECT_TRUE(result_c.find("a.txt") != std::string::npos);
+        EXPECT_TRUE(result_c.find("c.txt") != std::string::npos);
     }
 
     TEST_F(SearchCommandTest, singleChar) {

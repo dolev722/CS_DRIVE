@@ -1,5 +1,6 @@
 #include "search.h"
 #include "../utils/utils.h"
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -44,6 +45,9 @@ void Search::execute(std::string rest_of_line, IOutputWriter& output_writer) {
         output_writer.write(str);
         return;
     }
+
+    // Sort results for consistent ordering across platforms
+    std::sort(found_list.begin(), found_list.end());
 
     size_t size = found_list.size();
     for (size_t i = 0; i < size; i++) {
