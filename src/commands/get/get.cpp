@@ -6,12 +6,17 @@
 Get::Get(std::shared_ptr<filemanager> fm) : fm(fm) {}
 
 void Get::execute(std::string rest_of_line) {
+    execute(rest_of_line, writer);
+}
+
+void Get::execute(std::string rest_of_line, IOutputWriter& output_writer) {
     std::string str;
+    std::string filename;
     std::stringstream ss(rest_of_line);
     
     if (!(ss >> filename)) {
         str += "400 Bad Request\n";
-        writer.write(str);
+        output_writer.write(str);
         return; 
     }
 
@@ -24,9 +29,9 @@ void Get::execute(std::string rest_of_line) {
             str += decompress(content);
             str += "\n";
         }
-        writer.write(str);
+        output_writer.write(str);
     } else {
         str += "404 Not Found\n";
-        writer.write(str);
+        output_writer.write(str);
     }
 }

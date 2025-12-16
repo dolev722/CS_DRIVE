@@ -1,5 +1,6 @@
 #include "search.h"
 #include "../utils/utils.h"
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -8,11 +9,15 @@
 Search::Search(std::shared_ptr<filemanager> fm) : fm(fm) {}
 
 void Search::execute(std::string rest_of_line) {
+    execute(rest_of_line, writer);
+}
+
+void Search::execute(std::string rest_of_line, IOutputWriter& output_writer) {
     std::string str;
     
     if (rest_of_line.empty()) {
         str += "400 Bad Request\n";
-        writer.write(str);
+        output_writer.write(str);
         return;
     }
     
@@ -37,9 +42,12 @@ void Search::execute(std::string rest_of_line) {
 
     str += "200 Ok\n\n";
     if (found_list.empty()){
-        writer.write(str);
+        output_writer.write(str);
         return;
     }
+
+    // Sort results for consistent ordering across platforms
+    std::sort(found_list.begin(), found_list.end());
 
     size_t size = found_list.size();
     for (size_t i = 0; i < size; i++) {
@@ -49,5 +57,5 @@ void Search::execute(std::string rest_of_line) {
         }
     }
     str += "\n";
-    writer.write(str);
+    output_writer.write(str);
 }

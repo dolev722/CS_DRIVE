@@ -13,12 +13,12 @@ class Get : public ICommand {
     private:
         StringWriter writer;
         std::shared_ptr<filemanager> fm;
-        std::string filename;
     
     public:
         Get(std::shared_ptr<filemanager> fm);
 
         void execute(std::string rest_of_line) override;
+        void execute(std::string rest_of_line, IOutputWriter& output_writer) override;
 };
 
 #endif // GET_H

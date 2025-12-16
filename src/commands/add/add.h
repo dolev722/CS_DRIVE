@@ -12,8 +12,6 @@ class Add : public ICommand {
     private:
         StringWriter writer;
         std::shared_ptr<filemanager> fm;
-        std::string filename;
-        std::string text;
 
         // compress text using RLE algorithm, single digit-letter pairs
         std::string compressRLE(const std::string& input);
@@ -24,6 +22,7 @@ class Add : public ICommand {
 
         // implement the execute method from ICommand for add command
         void execute(std::string rest_of_line) override;
+        void execute(std::string rest_of_line, IOutputWriter& output_writer) override;
 };
 
 #endif // ADD_H

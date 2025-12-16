@@ -44,13 +44,20 @@ std::string Add::compressRLE(const std::string& input) {
     return compressed;
 }
 
-// execute method implementation
+// execute method implementation - delegates to two-parameter version
 void Add::execute(std::string rest_of_line) {
+    execute(rest_of_line, writer);
+}
+
+// execute method with custom output writer
+void Add::execute(std::string rest_of_line, IOutputWriter& output_writer) {
     std::string str;
+    std::string filename;
+    std::string text;
     std::stringstream ss(rest_of_line); 
     if (!(ss >> filename)) {
         str += "404 Not Found\n";
-        writer.write(str);
+        output_writer.write(str);
         return; 
     }
     // Find where filename ends and get everything after the first space
@@ -78,5 +85,5 @@ void Add::execute(std::string rest_of_line) {
         str += "404 Not Found\n";
     }
     
-    writer.write(str);
+    output_writer.write(str);
 }

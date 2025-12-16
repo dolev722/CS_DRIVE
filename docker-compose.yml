@@ -1,8 +1,21 @@
 version: '3.8'
 
 services:
-  cs_drive:
+  # Interactive app
+  cs_drive_app:
     build: .
+    stdin_open: true
+    tty: true
     volumes:
-      # map host src/compressed_files to container /app/compressed_files to make sure files persist even after container is closed
-      - ./src/compressed_files:/app/compressed_files
+      # map host compressed_files to container to persist files
+      - ./compressed_files:/app/compressed_files
+    command: ./build/app_runner
+
+  # TCP Server
+  cs_drive_server:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./compressed_files:/app/compressed_files
+    command: ./build/server 8080

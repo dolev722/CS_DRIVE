@@ -39,6 +39,33 @@ target_include_directories(app_runner PUBLIC
     src/IO
 )
 
+add_executable(server
+    src/main_server.cpp
+    src/server/TCPServer.cpp
+    src/server/ClientHandler.cpp
+    src/app_fields/SocketMenu.cpp
+    src/commands/add/add.cpp
+    src/commands/get/get.cpp
+    src/commands/search/search.cpp
+    src/commands/delete/delete.cpp
+    src/commands/utils/utils.cpp
+    src/commands/utils/filemanager.cpp
+    src/IO/SocketWriter.cpp
+    src/IO/StringWriter.cpp
+)
+target_include_directories(server PUBLIC 
+    src
+    src/server
+    src/app
+    src/app_fields
+    src/commands/add
+    src/commands/get
+    src/commands/search
+    src/commands/delete
+    src/commands/utils
+    src/IO
+)
+
 find_package(Threads REQUIRED)
 target_link_libraries(app_runner PRIVATE Threads::Threads)
 
@@ -151,6 +178,60 @@ target_include_directories(menu_tests PUBLIC
 )
 target_link_libraries(menu_tests GTest::gtest_main)
 gtest_discover_tests(menu_tests)
+
+add_executable(socketwriter_tests 
+    tests/socketwriter_tests.cpp
+    src/IO/SocketWriter.cpp
+)
+
+target_include_directories(socketwriter_tests PUBLIC 
+    src 
+    src/IO
+)
+target_link_libraries(socketwriter_tests GTest::gtest_main)
+gtest_discover_tests(socketwriter_tests)
+
+add_executable(tcpserver_tests 
+    tests/tcpserver_tests.cpp
+    src/server/TCPServer.cpp
+)
+
+target_include_directories(tcpserver_tests PUBLIC 
+    src 
+    src/server
+)
+target_link_libraries(tcpserver_tests GTest::gtest_main)
+gtest_discover_tests(tcpserver_tests)
+
+add_executable(server_integration_tests 
+    tests/server_integration_tests.cpp
+    src/server/TCPServer.cpp
+    src/server/ClientHandler.cpp
+    src/app_fields/SocketMenu.cpp
+    src/commands/add/add.cpp
+    src/commands/get/get.cpp
+    src/commands/delete/delete.cpp
+    src/commands/search/search.cpp
+    src/commands/utils/utils.cpp
+    src/commands/utils/filemanager.cpp
+    src/IO/SocketWriter.cpp
+    src/IO/StringWriter.cpp
+)
+
+target_include_directories(server_integration_tests PUBLIC 
+    src 
+    src/server
+    src/app
+    src/app_fields
+    src/commands/add
+    src/commands/get
+    src/commands/delete
+    src/commands/search
+    src/commands/utils
+    src/IO
+)
+target_link_libraries(server_integration_tests GTest::gtest_main)
+gtest_discover_tests(server_integration_tests)
 
 # 6. File Manager Tests
 add_executable(filemanager_tests 
