@@ -13,49 +13,68 @@ void Search::execute(std::string rest_of_line) {
 }
 
 void Search::execute(std::string rest_of_line, IOutputWriter& output_writer) {
-    std::string str;
-    
+    std::string response;
+
+    // Trim trailing whitespace and control characters (CR/LF) from the search query.
+    // This ensures accurate matching even if the client sends '\r\n'.
+    if (!rest_of_line.empty()) {
+        rest_of_line.erase(rest_of_line.find_last_not_of(" \n\r\t") + 1);
+    }
+
+    // Validate that the search query is not empty after trimming
     if (rest_of_line.empty()) {
-        str += "400 Bad Request\n";
-        output_writer.write(str);
+        output_writer.write("400 Bad Request\n");
         return;
     }
     
-    std::vector<std::string> found_list;
+    std::vector<std::string> found_files;
     
-    // Retrieve file list using thread-safe manager
-    std::vector<std::string> files = fm->listFiles();
+    // Retrieve the list of all files using the thread-safe file manager
+    std::vector<std::string> all_files = fm->listFiles();
 
-    // Iterate through files to find matches in filename or content
-    for (const auto& file_name : files) {
+    // Iterate through all files to find matches in either the filename or the content
+    for (const auto& filename : all_files) {
         std::string raw_content;
         
-        if (fm->readFile(file_name, raw_content)) {
-            std::string context = decompress(raw_content);
-            
-            if (context.find(rest_of_line) != std::string::npos || 
-                file_name.find(rest_of_line) != std::string::npos) {
-                found_list.push_back(file_name);
+        if (fm->readFile(filename, raw_content)) {
+            try {
+                // Decompress the file content to perform the search
+                std::string content = decompress(raw_content);
+                
+                // Check if the query string exists in the decompressed content OR in the filename
+                if (content.find(rest_of_line) != std::string::npos || 
+                    filename.find(rest_of_line) != std::string::npos) {
+                    found_files.push_back(filename);
+                }
+            } catch (...) {
+                // If decompression fails (e.g., file is not compressed), fallback to searching the filename only
+                if (filename.find(rest_of_line) != std::string::npos) {
+                     found_files.push_back(filename);
+                }
             }
         }
     }
 
-    str += "200 Ok\n\n";
-    if (found_list.empty()){
-        output_writer.write(str);
+    // Prepare the success header required by the protocol
+    response += "200 Ok\n\n";
+
+    if (found_files.empty()) {
+        output_writer.write(response);
         return;
     }
 
-    // Sort results for consistent ordering across platforms
-    std::sort(found_list.begin(), found_list.end());
+    // Sort results alphabetically to ensure deterministic output
+    std::sort(found_files.begin(), found_files.end());
 
-    size_t size = found_list.size();
+    // Format the list of found files separated by spaces
+    size_t size = found_files.size();
     for (size_t i = 0; i < size; i++) {
-        str += found_list[i];
+        response += found_files[i];
         if (i < size - 1) { 
-            str += " ";
+            response += " ";
         }
     }
-    str += "\n";
-    output_writer.write(str);
+    response += "\n";
+    
+    output_writer.write(response);
 }

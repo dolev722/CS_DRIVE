@@ -66,6 +66,11 @@ target_include_directories(server PUBLIC
     src/IO
 )
 
+# --- CLIENT ---
+add_executable(client
+    src/client/client.cpp
+)
+
 find_package(Threads REQUIRED)
 target_link_libraries(app_runner PRIVATE Threads::Threads)
 
