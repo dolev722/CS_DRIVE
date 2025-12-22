@@ -15,6 +15,10 @@ ctest
 ./get_tests
 ./search_tests
 ./server_integration_tests
+./filemanager_tests
+./menu_tests
+./socketwriter_tests
+./tcpserver_tests
 ```
 
 ### Verbose Output
