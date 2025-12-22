@@ -73,9 +73,15 @@ All tests pass (81 total). Includes tests for:
 
 Run specific tests:
 ```bash
-./build/add_tests
-./build/search_tests
-./build/server_integration_tests
+./add_tests
+./delete_tests
+./get_tests
+./search_tests
+./server_integration_tests
+./filemanager_tests
+./menu_tests
+./socketwriter_tests
+./tcpserver_tests
 ```
 
 ## Open/Closed Principle (OCP) Implementation Report
