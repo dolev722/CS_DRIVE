@@ -71,6 +71,13 @@ All tests pass (81 total). Includes tests for:
 - Thread safety
 - File operations
 
+Run specific tests:
+```bash
+./build/add_tests
+./build/search_tests
+./build/server_integration_tests
+```
+
 ## Open/Closed Principle (OCP) Implementation Report
 Command Name Changes: The fact that command names were changed did not require us to modify code that is meant to be "closed for changes." In our Task 1 implementation, we used a Map<String, Command> data structure within a Command Factory. Changing a command's name only requires an update at the point of registration (the key in the map), rather than modifying the server itself or the internal logic of the command. Therefore, the core code remained closed for changes.
 
@@ -82,9 +89,3 @@ Refactoring and Future Extensibility: To resolve this, we introduced an IOutputW
 
 Future Outlook: Moving forward, the following will not require further changes: if we wish to redirect output or take input from a different source, we will not need to modify the "closed" code. Instead, we will simply add a new class that implements IOutputWriter. At this stage, it appears that no further changes will be required for the next part of the project.
 
-Run specific tests:
-```bash
-./build/add_tests
-./build/search_tests
-./build/server_integration_tests
-```
