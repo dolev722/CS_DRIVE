@@ -1,18 +1,50 @@
 # CS_DRIVE
 
-A TCP server that stores compressed text files. Handles multiple clients at once and uses run-length encoding for compression.
+A Google Drive clone with a C++ TCP backend server and a Node.js REST API web server. The backend stores compressed text files using run-length encoding and handles multiple concurrent clients with a thread pool.
+
+## Architecture
+
+- **C++ TCP Server** (port 8080) - Handles file storage, compression, and search
+- **Node.js Web Server** (port 3000) - REST API for user management, file metadata, and permissions
+- **Communication** - Node.js server communicates with C++ server via TCP
 
 ## What it does
 
-The server listens on port 8080 and lets you:
-- Create files with compressed content
-- Get files back (decompressed)
-- Delete files
-- Search for files by content or name
+### C++ Backend Server
+The TCP server listens on port 8080 and provides:
+- File storage with run-length encoding compression
+- File retrieval (decompressed)
+- File deletion
+- Content and filename search
+- Thread pool for handling concurrent client connections
 
 Files are stored in `compressed_files/` and persist between runs.
 
+### Node.js Web Server
+The REST API provides:
+- User registration and authentication
+- File and folder management with metadata
+- Permission-based file sharing
+- Search across file names and content (via C++ server)
+
 ## Running it
+
+See [running-instructions.md](running-instructions.md) for detailed instructions.
+
+**Quick start:**
+
+1. Start C++ TCP server:
+```bash
+cd build
+./server 8080
+```
+
+2. Start Node.js web server:
+```bash
+cd web-server
+npm install
+npm start
+```
 
 ### With Docker
 
@@ -52,26 +84,46 @@ cd build && ctest
 
 ## Project structure
 
-- `src/server/` - TCP server code
+- `src/server/` - TCP server code with thread pool implementation
 - `src/commands/` - Command implementations (POST, GET, DELETE, SEARCH)
 - `src/IO/` - File manager with thread safety
-- `tests/` - 81 tests (all passing)
+- `web-server/` - Node.js REST API server
+  - `routes/` - API endpoints
+  - `controllers/` - Request handlers
+  - `services/` - Business logic (UserService, FileService, TCPClient)
+  - `models/` - Data models (User, File, Permission)
+  - `tests/` - Jest test suites
+- `tests/` - C++ test suites (89 tests, all passing)
 
 ## How it works
 
-The server uses threads to handle multiple clients. Each client connection gets its own thread. File operations are protected with mutexes so multiple threads don't corrupt data.
+### C++ Backend
+The server uses a **thread pool** to handle multiple clients efficiently. Instead of creating a new thread for each connection, it maintains a fixed pool of worker threads that process client requests from a task queue. File operations are protected with mutexes to ensure thread safety and prevent race conditions.
 
-The compression is basic run-length encoding: `"aaabbc"` becomes `"3a2b1c"`.
+The compression uses run-length encoding: `"aaabbc"` becomes `"3a2b1c"`.
+
+### Node.js Frontend
+The web server provides a REST API following MVC architecture. It manages user authentication, file metadata, and permissions in memory, while delegating actual file storage and search operations to the C++ backend via TCP communication.
 
 ## Testing
 
-All tests pass (81 total). Includes tests for:
-- Each command
-- Concurrent clients
-- Thread safety
-- File operations
+See [test-instructions.md](test-instructions.md) for detailed instructions.
 
-Run specific tests:
+### C++ Tests
+All 89 tests pass. Includes tests for:
+- Each command (Add, Delete, Get, Search)
+- Concurrent clients and thread pool
+- Thread safety and file operations
+- TCP server integration
+
+### Node.js Tests
+Run with `npm test` in the `web-server/` directory. Tests verify:
+- API endpoint structure
+- User registration and authentication
+- File CRUD operations
+- Permission management
+
+Run specific C++ tests:
 ```bash
 ./add_tests
 ./delete_tests
@@ -82,7 +134,18 @@ Run specific tests:
 ./menu_tests
 ./socketwriter_tests
 ./tcpserver_tests
+./threadpool_tests
 ```
+
+## Thread Pool Implementation
+
+The C++ server now uses a **thread pool** pattern instead of creating a thread per client:
+- Fixed pool of worker threads (default: 8)
+- Task queue with condition variables for efficient synchronization
+- Graceful shutdown that completes all queued tasks
+- Significantly reduces overhead for high-concurrency scenarios
+
+This implementation follows SOLID principles - the thread pool is a new component that doesn't modify existing command or client handler code.
 
 ## Open/Closed Principle (OCP) Implementation Report
 Command Name Changes: The fact that command names were changed did not require us to modify code that is meant to be "closed for changes." In our Task 1 implementation, we used a Map<String, Command> data structure within a Command Factory. Changing a command's name only requires an update at the point of registration (the key in the map), rather than modifying the server itself or the internal logic of the command. Therefore, the core code remained closed for changes.
