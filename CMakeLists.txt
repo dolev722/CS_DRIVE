@@ -42,6 +42,7 @@ target_include_directories(app_runner PUBLIC
 add_executable(server
     src/main_server.cpp
     src/server/TCPServer.cpp
+    src/server/ThreadPool.cpp
     src/server/ClientHandler.cpp
     src/app_fields/SocketMenu.cpp
     src/commands/add/add.cpp
@@ -249,3 +250,15 @@ target_include_directories(filemanager_tests PUBLIC
 )
 target_link_libraries(filemanager_tests GTest::gtest_main Threads::Threads)
 gtest_discover_tests(filemanager_tests)
+
+# 7. ThreadPool Tests
+add_executable(threadpool_tests 
+    tests/threadpool_tests.cpp
+    src/server/ThreadPool.cpp
+)
+target_include_directories(threadpool_tests PUBLIC 
+    src 
+    src/server
+)
+target_link_libraries(threadpool_tests GTest::gtest_main Threads::Threads)
+gtest_discover_tests(threadpool_tests)

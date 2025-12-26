@@ -1,4 +1,5 @@
 #include "TCPServer.h"
+#include "ThreadPool.h"
 #include "ClientHandler.h"
 #include "command.h"
 #include "commands/add/add.h"
@@ -7,7 +8,6 @@
 #include "commands/delete/delete.h"
 #include "commands/utils/filemanager.h"
 #include <iostream>
-#include <thread>
 #include <map>
 #include <string>
 #include <cstdlib>
@@ -46,6 +46,9 @@ int main(int argc, char* argv[]) {
 
     std::cout << "Server listening on port " << port << std::endl;
 
+    // create thread pool with 8 workers
+    ThreadPool pool(8);
+
     // accept clients in loop (never terminates)
     while (true) {
         // accept new client connection (blocking)
@@ -58,11 +61,10 @@ int main(int argc, char* argv[]) {
 
         std::cout << "New client connected" << std::endl;
 
-        // create new thread for this client
-        std::thread client_thread(ClientHandler::handleClient, client_socket, commands);
-        
-        // detach thread so it runs independently
-        client_thread.detach();
+        // add client handling to the thread pool queue
+        pool.enqueue([client_socket, &commands]() {
+            ClientHandler::handleClient(client_socket, commands);
+        });
     }
 
     // cleanup (never reached, but good practice)
