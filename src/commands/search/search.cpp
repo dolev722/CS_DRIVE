@@ -15,10 +15,17 @@ void Search::execute(std::string rest_of_line) {
 void Search::execute(std::string rest_of_line, IOutputWriter& output_writer) {
     std::string response;
 
-    // Trim trailing whitespace and control characters (CR/LF) from the search query.
+    // Trim trailing control characters (CR/LF/TAB) from the search query.
     // This ensures accurate matching even if the client sends '\r\n'.
+    // We keep spaces as they are valid search characters.
     if (!rest_of_line.empty()) {
-        rest_of_line.erase(rest_of_line.find_last_not_of(" \n\r\t") + 1);
+        size_t end = rest_of_line.find_last_not_of("\n\r\t");
+        if (end != std::string::npos) {
+            rest_of_line.erase(end + 1);
+        } else {
+            // String contains only \n\r\t characters
+            rest_of_line.clear();
+        }
     }
 
     // Validate that the search query is not empty after trimming
