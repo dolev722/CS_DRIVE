@@ -22,6 +22,7 @@ exports.sendCommand = (command) => {
             response += data.toString();
         });
         client.on('end', () => { //when the server close the socket
+            client.destroy();
             resolve(response.trim()); // send the response
         });
         client.on('error', (err) => {
@@ -31,22 +32,18 @@ exports.sendCommand = (command) => {
     });
 };
 
-exports.postFile = (filename, content) => {
-    // TODO: Implement
-    return Promise.reject(new Error('Not implemented'));
+exports.postFile = async (filename, content) => {
+    return await exports.sendCommand(`POST ${filename} ${content}`);
 };
 
-exports.getFile = (filename) => {
-    // TODO: Implement
-    return Promise.reject(new Error('Not implemented'));
+exports.getFile = async (filename) => {
+    return await exports.sendCommand(`GET ${filename}`);
 };
 
-exports.deleteFile = (filename) => {
-    // TODO: Implement
-    return Promise.reject(new Error('Not implemented'));
+exports.deleteFile = async (filename) => {
+    return await exports.sendCommand(`DELETE ${filename}`);
 };
 
-exports.searchFiles = (query) => {
-    // TODO: Implement
-    return Promise.reject(new Error('Not implemented'));
+exports.searchFile = async (text) => {
+    return await exports.sendCommand(`SEARCH ${text}`);
 };
