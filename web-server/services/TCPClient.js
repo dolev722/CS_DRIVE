@@ -1,9 +1,3 @@
-// ============================================================
-// TCP CLIENT - SKELETON
-// ============================================================
-// TODO: Dolev - Implement connection to C++ server
-// ============================================================
-
 const net = require('net');
 
 const CPP_SERVER_HOST = process.env.CPP_HOST || 'localhost';
