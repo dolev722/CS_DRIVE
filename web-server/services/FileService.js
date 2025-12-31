@@ -95,8 +95,8 @@ exports.deleteFile = async (id) => {
 
     if (file.type === 'file') {
         try {
-            await tcpClient.deleteFile(file.name); 
-            if (response.includes("404 Not Found")) {
+            const response = await tcpClient.deleteFile(file.name); 
+            if (response && response.includes("404 Not Found")) {
                 throw new Error("File not found on physical storage");
             }
         } catch (error) {
@@ -116,7 +116,7 @@ exports.deleteFile = async (id) => {
 
 exports.searchFiles = async (query) => {
     try {
-        const rawResponse = await tcpClient.searchFiles(query); 
+        const rawResponse = await tcpClient.searchFile(query); 
         
         // remove the "200 Ok" header and extra newlines
         const cleanContent = rawResponse.replace("200 Ok", "").trim();        

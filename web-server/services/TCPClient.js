@@ -12,12 +12,13 @@ exports.sendCommand = (command) => {
             client.write(command.trim() + '\n');
         }); // run after the cpp server send response
         let response = ''; // response from cpp
-        client.on('data', (data) => { // waitiong for updates, and add to response any data from cpp
+        client.on('data', (data) => {
             response += data.toString();
-        });
-        client.on('end', () => { //when the server close the socket
-            client.destroy();
-            resolve(response.trim()); // send the response
+            if (response.endsWith('\n')) {
+                client.end(); 
+                client.destroy();
+                resolve(response.trim());
+            }
         });
         client.on('error', (err) => {
             client.destroy(); // close the connection
