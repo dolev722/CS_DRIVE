@@ -96,6 +96,9 @@ exports.deleteFile = async (id) => {
     if (file.type === 'file') {
         try {
             await tcpClient.deleteFile(file.name); 
+            if (response.includes("404 Not Found")) {
+                throw new Error("File not found on physical storage");
+            }
         } catch (error) {
             console.error("Failed to delete from C++ server:", error);
             throw new Error("Could not delete file from storage");
@@ -113,9 +116,13 @@ exports.deleteFile = async (id) => {
 
 exports.searchFiles = async (query) => {
     try {
-        const matchedNames = await tcpClient.searchFiles(query); 
-        const results = files.filter(file => matchedNames.includes(file.name));
-        return results;
+        const rawResponse = await tcpClient.searchFiles(query); 
+        
+        // remove the "200 Ok" header and extra newlines
+        const cleanContent = rawResponse.replace("200 Ok", "").trim();        
+        if (!cleanContent) return [];
+        const matchedNames = cleanContent.split(/\s+/); 
+        return files.filter(file => matchedNames.includes(file.name));
     } catch (error) {
         console.error("Search failed:", error);
         return files.filter(file => 
