@@ -42,17 +42,7 @@ describe('Files API endpoints exist', () => {
     });
 });
 
-describe('Users API endpoints exist', () => {
-    test('POST /api/users returns 501', async () => {
-        const response = await request(app).post('/api/users');
-        expect(response.status).toBe(501);
-    });
-
-    test('GET /api/users/:id returns 501', async () => {
-        const response = await request(app).get('/api/users/some-id');
-        expect(response.status).toBe(501);
-    });
-});
+// users endpoints implemented - see users.test.js for tests
 
 describe('Tokens API endpoints exist', () => {
     test('POST /api/tokens returns 501', async () => {
