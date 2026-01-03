@@ -15,9 +15,10 @@ npm test -- app.test.js
 ```
 
 ### Expected Results
-- All tests in `app.test.js` should pass (API structure tests)
-- Tests verify that endpoints exist and return appropriate status codes
-- Additional test files: `users.test.js`, `tokens.test.js`, `files.test.js`
+- `users.test.js` - 23 tests PASS (user registration implemented)
+- `app.test.js` - PASS (verifies unimplemented endpoints return 501)
+- `files.test.js` - FAIL (empty - waiting for Dolev)
+- `tokens.test.js` - FAIL (empty - waiting for Omri)
 
 ---
 
