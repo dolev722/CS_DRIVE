@@ -2,6 +2,11 @@
 
 A Google Drive clone with a C++ TCP backend server and a Node.js REST API web server. The backend stores compressed text files using run-length encoding and handles multiple concurrent clients with a thread pool.
 
+## Branches
+
+- **main** - current development
+- **SCRUM-85-Save-assignment-2** - locked snapshot of assignment 2 code for grading
+
 ## Architecture
 
 - **C++ TCP Server** (port 8080) - Handles file storage, compression, and search
@@ -157,4 +162,3 @@ Transition to Sockets (The Challenge): However, the fact that input/output now o
 Refactoring and Future Extensibility: To resolve this, we introduced an IOutputWriter interface to decouple data transfer between different sides. The socket writer differs from the console writer, and each command now holds its own writer instance. Consequently, output operations were updated to use the write() function.
 
 Future Outlook: Moving forward, the following will not require further changes: if we wish to redirect output or take input from a different source, we will not need to modify the "closed" code. Instead, we will simply add a new class that implements IOutputWriter. At this stage, it appears that no further changes will be required for the next part of the project.
-

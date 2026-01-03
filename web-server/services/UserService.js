@@ -1,33 +1,41 @@
-// ============================================================
-// USER SERVICE - SKELETON
-// ============================================================
-// TODO: Yuval - Implement in-memory user storage
-// ============================================================
+// user service - yuval
+// in-memory user storage
 
 const { v4: uuidv4 } = require('uuid');
 
 let users = [];
 
+// basic email format check
+const validateEmail = (email) => {
+    const pattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return pattern.test(email);
+};
+
 exports.getUserById = (id) => {
-    // TODO: Implement
-    return null;
+    return users.find(u => u.id === id) || null;
 };
 
-exports.getUserByUsername = (username) => {
-    // TODO: Implement
-    return null;
+// case insensitive lookup
+exports.getUserByEmail = (email) => {
+    return users.find(u => u.email.toLowerCase() === email.toLowerCase()) || null;
 };
 
+// normalizes email (trim + lowercase) before storing
 exports.createUser = (data) => {
-    // TODO: Implement
-    return null;
+    const user = {
+        id: uuidv4(),
+        email: data.email.trim().toLowerCase(),
+        password: data.password,
+        name: data.name || null,
+        picture: data.picture || null
+    };
+    users.push(user);
+    return user;
 };
 
-exports.isUsernameTaken = (username) => {
-    // TODO: Implement
-    return false;
+// case insensitive check
+exports.isEmailTaken = (email) => {
+    return users.some(u => u.email.toLowerCase() === email.toLowerCase());
 };
 
-exports.resetStorage = () => {
-    users = [];
-};
+exports.isValidEmail = validateEmail;
