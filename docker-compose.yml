@@ -1,21 +1,22 @@
-version: '3.8'
-
 services:
-  # Interactive app
-  cs_drive_app:
-    build: .
-    stdin_open: true
-    tty: true
-    volumes:
-      # map host compressed_files to container to persist files
-      - ./compressed_files:/app/compressed_files
-    command: ./build/app_runner
-
-  # TCP Server
   cs_drive_server:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     ports:
       - "8080:8080"
     volumes:
       - ./compressed_files:/app/compressed_files
-    command: ./build/server 8080
+  web_server:
+    build:
+      context: ./web-server
+      dockerfile: Dockerfile
+    environment:
+      - CPP_HOST=cs_drive_server
+      - CPP_PORT=8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - cs_drive_server
+    volumes:
+      - ./web-server:/app

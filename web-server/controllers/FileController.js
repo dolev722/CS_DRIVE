@@ -6,22 +6,58 @@
 // Dolev section - implement
 // =========================
 
+const FileService = require('../services/FileService');
+
+
 // GET /api/files
-exports.listFiles = (req, res) => {
-    // TODO: Implement. Add tests to tests/files.test.js
-    res.status(501).json({ error: 'Not implemented - Dolev' });
+exports.listFiles = async (req, res) => {
+    try {
+        const userId = req.header('X-User-Id');
+        if (!userId) {
+            return res.status(400).json({ error: 'X-User-Id header is required' });
+        }
+        const allFiles = await FileService.getAllFiles();
+        const userRootFiles = allFiles.filter(file => 
+            file.ownerId === userId && (file.parentId === null || file.parentId === undefined)
+        );
+        return res.status(200).json(userRootFiles);
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
 };
 
 // POST /api/files
-exports.createFile = (req, res) => {
-    // TODO: Implement. Add tests to tests/files.test.js
-    res.status(501).json({ error: 'Not implemented - Dolev' });
+// POST /api/files
+exports.createFile = async (req, res) => {
+    try {
+        const userId = req.header('X-User-Id'); 
+        if (!userId) {
+            return res.status(400).json({ error: 'X-User-Id header is required' });
+        }
+        const { name, type, content, parentId } = req.body;
+        if (!name) return res.status(400).json({ error: 'Name is required' });
+        const newFile = await FileService.createFile({
+            name, type, content, parentId, ownerId: userId
+        });
+        res.setHeader('Location', `/api/files/${newFile.id}`); 
+        return res.status(201).send(); 
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
 };
 
 // GET /api/files/:id
-exports.getFile = (req, res) => {
-    // TODO: Implement. Add tests to tests/files.test.js
-    res.status(501).json({ error: 'Not implemented - Dolev' });
+exports.getFile = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.header('X-User-Id');
+        const fileData = await FileService.getFileById(id);
+        if (!fileData) return res.status(404).json({ error: 'File not found' }); 
+        if (fileData.ownerId !== userId) return res.status(403).json({ error: 'Access denied' });
+        return res.status(200).json(fileData); 
+    } catch (error) {
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
 };
 
 // =========================
