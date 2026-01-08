@@ -1,38 +1,61 @@
 const net = require('net');
 
-const CPP_SERVER_HOST = process.env.CPP_HOST || 'localhost';
-const CPP_SERVER_PORT = process.env.CPP_PORT || 8080;
+if (!process.env.CPP_HOST || !process.env.CPP_PORT) {
+    throw new Error("CPP_HOST and CPP_PORT environment variables are required");
+}
 
-exports.sendCommand = (command) => {
+const HOST = process.env.CPP_HOST;
+const PORT = Number(process.env.CPP_PORT);
+
+exports.sendCommand = (command, retries = 5) => {
     return new Promise((resolve, reject) => {
-        const client = net.createConnection({ // waiting to the connectio
-            host: CPP_SERVER_HOST, //run directly, find connection
-            port: CPP_SERVER_PORT 
-        }, () => { // run after there is conection with cpp server
+        const client = net.createConnection({ host: HOST, port: PORT });
+
+        let response = '';
+        let settled = false;
+
+        client.on('connect', () => {
             client.write(command.trim() + '\n');
-        }); // run after the cpp server send response
-        let response = ''; // response from cpp
+        });
+
         client.on('data', (data) => {
             response += data.toString();
-            if (response.endsWith('\n')) {
-                client.end(); 
-                client.destroy();
+            if (response.includes('\n')) {
+                settled = true;
+                client.end();
                 resolve(response.trim());
             }
         });
+
         client.on('error', (err) => {
-            client.destroy(); // close the connection
-            reject(err);
+            client.destroy();
+            if (retries > 0) {
+                setTimeout(() => {
+                    exports.sendCommand(command, retries - 1)
+                        .then(resolve)
+                        .catch(reject);
+                }, 300);
+            } else {
+                reject(err);
+            }
+        });
+
+        client.setTimeout(3000, () => {
+            client.destroy();
+            reject(new Error('C++ Server Timeout'));
         });
     });
 };
+
 
 exports.postFile = async (filename, content) => {
     return await exports.sendCommand(`POST ${filename} ${content}`);
 };
 
 exports.getFile = async (filename) => {
-    return await exports.sendCommand(`GET ${filename}`);
+    const response = await exports.sendCommand(`GET ${filename}`);
+    // Strip "200 Ok" header and return just the content
+    return response.replace(/^200 Ok[\r\n]+/i, '').trim();
 };
 
 exports.deleteFile = async (filename) => {
