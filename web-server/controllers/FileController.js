@@ -112,10 +112,37 @@ exports.deleteFile = async (req, res) => {
 
 const PermissionService = require('../services/PermissionService');
 
-// GET /api/search/:query
-exports.search = (req, res) => {
-    // TODO: Implement search
-    res.status(501).json({ error: 'Not implemented' });
+// GET /api/search/:query - search files by name or content
+exports.search = async (req, res) => {
+    try {
+        const { query } = req.params;
+        const userId = req.header('X-User-Id');
+        
+        // auth check
+        if (!userId) {
+            return res.status(400).json({ error: 'X-User-Id header is required' });
+        }
+        
+        const UserService = require('../services/UserService');
+        const user = UserService.getUserById(userId);
+        if (!user) {
+            return res.status(401).json({ error: 'user not found' });
+        }
+        
+        // search via FileService (calls C++ backend)
+        const allResults = await FileService.searchFiles(query);
+        
+        // filter to only files user can access (owned or has permission)
+        const accessibleResults = allResults.filter(file => {
+            const isOwner = file.ownerId === userId;
+            const hasPermission = PermissionService.userHasPermission(file.id, userId);
+            return isOwner || hasPermission;
+        });
+        
+        res.status(200).json(accessibleResults);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
 };
 
 // GET /api/files/:id/permissions - list who has access to file
