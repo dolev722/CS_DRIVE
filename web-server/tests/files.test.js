@@ -291,7 +291,7 @@ describe('DELETE /api/files/:id', () => {
 });
 
 // ============================================================
-// Yuval - Search/Permissions (TODO)
+// Yuval - Search (TODO)
 // ============================================================
 
 describe('GET /api/search/:query', () => {
@@ -301,11 +301,4 @@ describe('GET /api/search/:query', () => {
     });
 });
 
-describe('GET /api/files/:id/permissions', () => {
-    test('returns 501 not implemented', async () => {
-        const res = await request(app)
-            .get('/api/files/some-id/permissions')
-            .set('X-User-Id', TEST_USER.id);
-        expect(res.status).toBe(501);
-    });
-});
+// Note: Permissions tests moved to permissions.test.js

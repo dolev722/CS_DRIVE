@@ -98,35 +98,151 @@ exports.deleteFile = async (req, res) => {
 };
 
 // =========================
-// Omri section - implement
+// Yuval section - permissions
 // =========================
+
+const PermissionService = require('../services/PermissionService');
 
 // GET /api/search/:query
 exports.search = (req, res) => {
-    // TODO: Implement. Add tests to tests/files.test.js
-    res.status(501).json({ error: 'Not implemented - Omri' });
+    // TODO: Implement search
+    res.status(501).json({ error: 'Not implemented' });
 };
 
-// GET /api/files/:id/permissions
-exports.getPermissions = (req, res) => {
-    // TODO: Implement. Add tests to tests/files.test.js
-    res.status(501).json({ error: 'Not implemented - Omri' });
+// GET /api/files/:id/permissions - list who has access to file
+exports.getPermissions = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user.id;
+        
+        // check file exists
+        const file = await FileService.getFileById(id);
+        if (!file) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        
+        // only owner can view permissions
+        if (file.ownerId !== userId) {
+            return res.status(403).json({ error: 'access denied' });
+        }
+        
+        const permissions = PermissionService.getPermissionsByFileId(id);
+        res.status(200).json(permissions);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
 };
 
-// POST /api/files/:id/permissions
-exports.createPermission = (req, res) => {
-    // TODO: Implement. Add tests to tests/files.test.js
-    res.status(501).json({ error: 'Not implemented - Omri' });
+// POST /api/files/:id/permissions - share file with another user
+exports.createPermission = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user.id;
+        const { userId: targetUserId, permission } = req.body;
+        
+        // validate input
+        if (!targetUserId || !permission) {
+            return res.status(400).json({ error: 'userId and permission are required' });
+        }
+        
+        if (!['read', 'write'].includes(permission)) {
+            return res.status(400).json({ error: 'permission must be read or write' });
+        }
+        
+        // check file exists
+        const file = await FileService.getFileById(id);
+        if (!file) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        
+        // only owner can share
+        if (file.ownerId !== userId) {
+            return res.status(403).json({ error: 'access denied' });
+        }
+        
+        // check if user already has permission
+        if (PermissionService.hasExistingPermission(id, targetUserId)) {
+            return res.status(400).json({ error: 'user already has permission on this file' });
+        }
+        
+        const newPerm = PermissionService.createPermission({
+            fileId: id,
+            userId: targetUserId,
+            permission
+        });
+        
+        res.setHeader('Location', `/api/files/${id}/permissions/${newPerm.id}`);
+        res.status(201).send();
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
 };
 
-// PATCH /api/files/:id/permissions/:pId
-exports.updatePermission = (req, res) => {
-    // TODO: Implement. Add tests to tests/files.test.js
-    res.status(501).json({ error: 'Not implemented - Omri' });
+// PATCH /api/files/:id/permissions/:pId - update permission level
+exports.updatePermission = async (req, res) => {
+    try {
+        const { id, pId } = req.params;
+        const userId = req.user.id;
+        const { permission } = req.body;
+        
+        if (!permission) {
+            return res.status(400).json({ error: 'permission is required' });
+        }
+        
+        if (!['read', 'write'].includes(permission)) {
+            return res.status(400).json({ error: 'permission must be read or write' });
+        }
+        
+        // check file exists
+        const file = await FileService.getFileById(id);
+        if (!file) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        
+        // only owner can update permissions
+        if (file.ownerId !== userId) {
+            return res.status(403).json({ error: 'access denied' });
+        }
+        
+        // check permission exists
+        const perm = PermissionService.getPermissionById(pId);
+        if (!perm || perm.fileId !== id) {
+            return res.status(404).json({ error: 'permission not found' });
+        }
+        
+        PermissionService.updatePermission(pId, { permission });
+        res.status(204).send();
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
 };
 
-// DELETE /api/files/:id/permissions/:pId
-exports.deletePermission = (req, res) => {
-    // TODO: Implement. Add tests to tests/files.test.js
-    res.status(501).json({ error: 'Not implemented - Omri' });
+// DELETE /api/files/:id/permissions/:pId - revoke access
+exports.deletePermission = async (req, res) => {
+    try {
+        const { id, pId } = req.params;
+        const userId = req.user.id;
+        
+        // check file exists
+        const file = await FileService.getFileById(id);
+        if (!file) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        
+        // only owner can delete permissions
+        if (file.ownerId !== userId) {
+            return res.status(403).json({ error: 'access denied' });
+        }
+        
+        // check permission exists
+        const perm = PermissionService.getPermissionById(pId);
+        if (!perm || perm.fileId !== id) {
+            return res.status(404).json({ error: 'permission not found' });
+        }
+        
+        PermissionService.deletePermission(pId);
+        res.status(204).send();
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
 };
