@@ -53,7 +53,14 @@ exports.getFile = async (req, res) => {
         const userId = req.header('X-User-Id');
         const fileData = await FileService.getFileById(id);
         if (!fileData) return res.status(404).json({ error: 'File not found' }); 
-        if (fileData.ownerId !== userId) return res.status(403).json({ error: 'Access denied' });
+        
+        // allow access if owner OR has permission
+        const isOwner = fileData.ownerId === userId;
+        const hasPermission = PermissionService.userHasPermission(id, userId);
+        
+        if (!isOwner && !hasPermission) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
         return res.status(200).json(fileData); 
     } catch (error) {
         return res.status(500).json({ error: 'Internal Server Error' });
@@ -91,6 +98,8 @@ exports.deleteFile = async (req, res) => {
         if (!deleted) {
             return res.status(404).json({ error: 'file not found' });
         }
+        // clean up permissions when file is deleted
+        PermissionService.deletePermissionsByFileId(req.params.id);
         res.status(204).send();
     } catch (error) {
         res.status(500).json({ error: error.message });
