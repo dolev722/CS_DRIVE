@@ -61,19 +61,42 @@ exports.getFile = async (req, res) => {
 };
 
 // =========================
-// Yuval section - implement
+// Yuval section - implemented
 // =========================
 
-// PATCH /api/files/:id
-exports.updateFile = (req, res) => {
-    // TODO: Implement. Add tests to tests/files.test.js
-    res.status(501).json({ error: 'Not implemented - Yuval' });
+const FileService = require('../services/FileService');
+
+// PATCH /api/files/:id - update file name or move to different folder
+exports.updateFile = async (req, res) => {
+    const { name, parentId } = req.body;
+    
+    // check if any update data provided
+    if (!name && parentId === undefined) {
+        return res.status(400).json({ error: 'no update data provided' });
+    }
+    
+    try {
+        const file = await FileService.updateFile(req.params.id, { name, parentId });
+        if (!file) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        res.status(204).send();
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
 };
 
-// DELETE /api/files/:id
-exports.deleteFile = (req, res) => {
-    // TODO: Implement. Add tests to tests/files.test.js
-    res.status(501).json({ error: 'Not implemented - Yuval' });
+// DELETE /api/files/:id - delete file or folder
+exports.deleteFile = async (req, res) => {
+    try {
+        const deleted = await FileService.deleteFile(req.params.id);
+        if (!deleted) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        res.status(204).send();
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
 };
 
 // =========================

@@ -31,15 +31,7 @@ describe('Files API endpoints exist', () => {
         expect(response.status).toBe(501);
     });
 
-    test('PATCH /api/files/:id returns 501', async () => {
-        const response = await request(app).patch('/api/files/some-id');
-        expect(response.status).toBe(501);
-    });
-
-    test('DELETE /api/files/:id returns 501', async () => {
-        const response = await request(app).delete('/api/files/some-id');
-        expect(response.status).toBe(501);
-    });
+    // PATCH and DELETE implemented - see files.test.js for tests
 });
 
 // users endpoints implemented - see users.test.js for tests
@@ -57,3 +49,4 @@ describe('Search API endpoints exist', () => {
         expect(response.status).toBe(501);
     });
 });
+
