@@ -1,5 +1,45 @@
 # Running Instructions
 
+## Assignment 3 - Quick Start (Docker Compose)
+
+The easiest way to run the complete system for Assignment 3:
+
+```bash
+# Start both C++ server and Node.js web server
+docker-compose up --build
+```
+
+This starts:
+- C++ TCP Server on `localhost:8080`
+- Node.js Web Server on `localhost:3000`
+
+### Verify Docker Setup Works
+
+After running `docker-compose up --build`, verify in a new terminal:
+
+```bash
+# 1. Check web server is running
+curl http://localhost:3000/
+
+# 2. Register a user
+curl -X POST http://localhost:3000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"email": "test@test.com", "password": "secret123", "name": "Test"}'
+# Expected: HTTP 201 with Location header
+
+# 3. Login
+curl -X POST http://localhost:3000/api/tokens \
+  -H "Content-Type: application/json" \
+  -d '{"email": "test@test.com", "password": "secret123"}'
+# Expected: HTTP 200 with {"id": "user-uuid"}
+
+# 4. List files (replace USER_ID with the id from login)
+curl http://localhost:3000/api/files -H "X-User-Id: USER_ID"
+# Expected: HTTP 200 with []
+```
+
+---
+
 ## Node.js Web Server
 
 ### Install Dependencies

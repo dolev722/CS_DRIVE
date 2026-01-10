@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const FileController = require('../controllers/FileController');
+const { requireAuth } = require('../middleware/auth');
+
+// all file routes require authentication
+router.use(requireAuth);
 
 // GET /api/files - list all files at root
 router.get('/', FileController.listFiles);

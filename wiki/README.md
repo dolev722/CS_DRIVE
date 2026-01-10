@@ -2,6 +2,24 @@
 
 A Google Drive clone with a C++ TCP backend server and a Node.js REST API web server. The backend stores compressed text files using run-length encoding and handles multiple concurrent clients with a thread pool.
 
+## Assignment 3 - Quick Start
+
+```bash
+# Run everything with Docker
+docker-compose up --build
+
+# Run tests (in another terminal)
+cd web-server && npm test
+```
+
+**Implemented API endpoints:**
+- `POST /api/users` - Register user
+- `GET /api/users/:id` - Get user profile
+- `POST /api/tokens` - Login
+- `GET/POST/GET/:id/PATCH/:id/DELETE/:id /api/files` - File CRUD
+
+See [running-instructions.md](running-instructions.md) for verification steps.
+
 ## Branches
 
 - **main** - current development

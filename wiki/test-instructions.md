@@ -1,5 +1,21 @@
 # Test Instructions
 
+## Assignment 3 - Quick Test
+
+```bash
+cd web-server
+npm test
+```
+
+### Expected Results
+- `users.test.js` - PASS (user registration)
+- `tokens.test.js` - PASS (user login)
+- `files.test.js` - PASS (file CRUD)
+- `integration.test.js` - PASS (full user flows)
+- `app.test.js` - PASS (endpoint structure)
+
+---
+
 ## Node.js Web Server Tests
 
 ### Run All Web Server Tests
@@ -11,14 +27,17 @@ npm test
 ### Run Specific Test File
 ```bash
 cd web-server
-npm test -- app.test.js
+npm test -- integration.test.js
 ```
 
-### Expected Results
-- `users.test.js` - 23 tests PASS (user registration implemented)
-- `app.test.js` - PASS (verifies unimplemented endpoints return 501)
-- `files.test.js` - FAIL (empty - waiting for Dolev)
-- `tokens.test.js` - FAIL (empty - waiting for Omri)
+### Integration Tests
+The `integration.test.js` file tests full user flows:
+- Register → Login → List files
+- Register → Login → Create file → Get file
+- Register → Login → Create folder → Create file in folder
+- Login with wrong password fails
+- File operations without X-User-Id fail
+- Cannot access other user's files
 
 ---
 

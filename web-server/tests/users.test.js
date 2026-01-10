@@ -6,7 +6,6 @@ const request = require('supertest');
 const app = require('../app');
 
 // mock UserService so tests don't affect real storage
-// the mock replicates the service logic for testing
 jest.mock('../services/UserService', () => {
     let users = [];
     
@@ -17,7 +16,7 @@ jest.mock('../services/UserService', () => {
     
     return {
         getUserById: jest.fn((id) => users.find(u => u.id === id) || null),
-        getUserByEmail: jest.fn((email) => users.find(u => u.email.toLowerCase() === email.toLowerCase()) || null),
+        getUserByEmail: jest.fn((email) => users.find(u => u.email?.toLowerCase() === email?.toLowerCase()) || null),
         createUser: jest.fn((data) => {
             const user = {
                 id: `test-id-${Date.now()}-${Math.random()}`,
@@ -31,14 +30,19 @@ jest.mock('../services/UserService', () => {
         }),
         isEmailTaken: jest.fn((email) => users.some(u => u.email.toLowerCase() === email.toLowerCase())),
         isValidEmail: jest.fn(validateEmail),
-        _resetForTests: () => { users = []; }
+        _resetForTests: () => { users = []; },
+        _addUser: (user) => { users.push(user); }
     };
 });
 
 const UserService = require('../services/UserService');
 
+// test user for authenticated requests
+const TEST_USER = { id: 'auth-user-123', email: 'auth@test.com', name: 'Auth User' };
+
 beforeEach(() => {
     UserService._resetForTests();
+    UserService._addUser(TEST_USER);
     jest.clearAllMocks();
 });
 
@@ -104,7 +108,9 @@ describe('POST /api/users', () => {
         expect(res.status).toBe(201);
         
         const userId = res.headers.location.split('/').pop();
-        const getRes = await request(app).get(`/api/users/${userId}`);
+        const getRes = await request(app)
+            .get(`/api/users/${userId}`)
+            .set('X-User-Id', TEST_USER.id);
         expect(getRes.body.name).toBeNull();
         expect(getRes.body.picture).toBeNull();
     });
@@ -119,7 +125,9 @@ describe('POST /api/users', () => {
         expect(res.status).toBe(201);
         
         const userId = res.headers.location.split('/').pop();
-        const getRes = await request(app).get(`/api/users/${userId}`);
+        const getRes = await request(app)
+            .get(`/api/users/${userId}`)
+            .set('X-User-Id', TEST_USER.id);
         expect(getRes.body.name).toBe('Full User');
         expect(getRes.body.picture).toBe('http://example.com/pic.jpg');
     });
@@ -148,7 +156,9 @@ describe('POST /api/users', () => {
         expect(res.text).not.toContain('secretpassword123');
         
         const userId = res.headers.location.split('/').pop();
-        const getRes = await request(app).get(`/api/users/${userId}`);
+        const getRes = await request(app)
+            .get(`/api/users/${userId}`)
+            .set('X-User-Id', TEST_USER.id);
         expect(getRes.body.password).toBeUndefined();
         expect(JSON.stringify(getRes.body)).not.toContain('secretpassword123');
     });
@@ -176,8 +186,22 @@ describe('POST /api/users', () => {
 });
 
 describe('GET /api/users/:id', () => {
+    test('returns 400 if X-User-Id header missing', async () => {
+        const res = await request(app).get('/api/users/some-id');
+        expect(res.status).toBe(400);
+    });
+
+    test('returns 401 if X-User-Id is invalid', async () => {
+        const res = await request(app)
+            .get('/api/users/some-id')
+            .set('X-User-Id', 'invalid-user');
+        expect(res.status).toBe(401);
+    });
+
     test('returns 404 for non-existent user', async () => {
-        const res = await request(app).get('/api/users/fake-id');
+        const res = await request(app)
+            .get('/api/users/fake-id')
+            .set('X-User-Id', TEST_USER.id);
         expect(res.status).toBe(404);
         expect(res.body.error).toBeDefined();
     });
@@ -190,7 +214,9 @@ describe('GET /api/users/:id', () => {
         });
         const userId = createRes.headers.location.split('/').pop();
         
-        const res = await request(app).get(`/api/users/${userId}`);
+        const res = await request(app)
+            .get(`/api/users/${userId}`)
+            .set('X-User-Id', TEST_USER.id);
         expect(res.status).toBe(200);
         expect(res.body.id).toBe(userId);
         expect(res.body.email).toBe('getme@test.com');
