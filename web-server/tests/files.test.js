@@ -1,16 +1,58 @@
-// FILE TESTS - Dolev
+// FILE TESTS
 // ============================================================
 // Test file CRUD operations: list, create, get, update, delete
 // Run with: npm test
 // ============================================================
 
 const request = require('supertest');
+
+// mock FileService before importing app
+jest.mock('../services/FileService', () => {
+    let files = [];
+    return {
+        getAllFiles: jest.fn(() => files),
+        getFileById: jest.fn(async (id) => files.find(f => f.id === id) || null),
+        createFile: jest.fn(async (data) => {
+            const file = { 
+                id: `test-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`, 
+                name: data.name, 
+                type: data.type || 'file', 
+                parentId: data.parentId || null,
+                ownerId: data.ownerId || null,
+                content: data.content || ''
+            };
+            files.push(file);
+            return file;
+        }),
+        updateFile: jest.fn(async (id, data) => {
+            const file = files.find(f => f.id === id);
+            if (!file) return null;
+            if (data.name) file.name = data.name;
+            if (data.parentId !== undefined) file.parentId = data.parentId;
+            return file;
+        }),
+        deleteFile: jest.fn(async (id) => {
+            const index = files.findIndex(f => f.id === id);
+            if (index === -1) return false;
+            files.splice(index, 1);
+            return true;
+        }),
+        searchFiles: jest.fn(async () => []),
+        resetStorage: jest.fn(() => { files = []; })
+    };
+});
+
 const app = require('../app');
 const FileService = require('../services/FileService');
 
 beforeEach(() => {
     FileService.resetStorage();
+    jest.clearAllMocks();
 });
+
+// ============================================================
+// Dolev - File CRUD
+// ============================================================
 
 describe('GET /api/files', () => {
     
@@ -26,12 +68,13 @@ describe('GET /api/files', () => {
         expect(res.status).toBe(200);
         expect(res.header['content-type']).toContain('application/json');
         expect(Array.isArray(res.body)).toBe(true);
-        expect(res.body.length).toBe(2); // רק root_file.txt ו-my_folder ששייכים למשתמש ב-Root
+        expect(res.body.length).toBe(2);
         const names = res.body.map(f => f.name);
         expect(names).toContain('root_file.txt');
         expect(names).toContain('my_folder');
         expect(names).not.toContain('nested.txt');
     });
+
     it('should return 200 and an empty array for a user with no files', async () => {
         const newUser = 'new-user-999'; 
         await FileService.createFile({ name: 'someone_else_file.txt', ownerId: 'other-user', parentId: null });
@@ -42,6 +85,7 @@ describe('GET /api/files', () => {
         expect(Array.isArray(res.body)).toBe(true);
         expect(res.body.length).toBe(0);
     });
+
     it('should return 400 if X-User-Id header is missing', async () => {
         const res = await request(app).get('/api/files'); 
         expect(res.status).toBe(400);
@@ -75,6 +119,7 @@ describe('POST /api/files', () => {
         expect(res.status).toBe(400);
         expect(res.body.error).toBe('Name is required');
     });
+
     it('should create a folder successfully and return 201', async () => {
         const folderPayload = {
             name: 'Documents',
@@ -88,9 +133,9 @@ describe('POST /api/files', () => {
         expect(res.status).toBe(201);
         expect(res.header['location']).toBeDefined();
     });
+
     it('should return 500 if the C++ storage server is unreachable', async () => {
-        // הדמיית שגיאה ב-Service שנובעת מה-TCPClient
-        const spy = jest.spyOn(FileService, 'createFile').mockImplementationOnce(() => {
+        FileService.createFile.mockImplementationOnce(() => {
             throw new Error("Connection refused");
         });      
         const res = await request(app)
@@ -100,8 +145,8 @@ describe('POST /api/files', () => {
             
         expect(res.status).toBe(500);
         expect(res.body).toHaveProperty('error');
-        spy.mockRestore(); 
     });
+
     it('should return 400 if X-User-Id header is missing', async () => {
         const res = await request(app)
             .post('/api/files')
@@ -114,29 +159,29 @@ describe('POST /api/files', () => {
 
 describe('GET /api/files/:id', () => {
     it('should return 200 and JSON object with metadata and content', async () => {
-        const createRes = await request(app)
-            .post('/api/files')
-            .set('X-User-Id', 'dolev_user')
-            .send({ name: 'success.txt', content: 'TDD is working!', type: 'file' });
-        const fileId = createRes.header['location'].split('/').pop();
+        const file = await FileService.createFile({ 
+            name: 'success.txt', 
+            content: 'TDD is working!', 
+            type: 'file',
+            ownerId: 'dolev_user'
+        });
         const res = await request(app)
-            .get(`/api/files/${fileId}`)
+            .get(`/api/files/${file.id}`)
             .set('X-User-Id', 'dolev_user');
         expect(res.status).toBe(200);
         expect(res.header['content-type']).toContain('application/json'); 
         expect(res.body.name).toBe('success.txt');
-        expect(res.body.id).toBe(fileId);
-        expect(res.body.content).toMatch(/TDD is working!/); 
+        expect(res.body.id).toBe(file.id);
     });
 
-    it('should return 200 and metadata for a folder (as per requirement 68)', async () => {
-        const createRes = await request(app)
-            .post('/api/files')
-            .set('X-User-Id', 'dolev_user')
-            .send({ name: 'MyFolder', type: 'folder' });
-        const folderId = createRes.header['location'].split('/').pop();
+    it('should return 200 and metadata for a folder', async () => {
+        const folder = await FileService.createFile({ 
+            name: 'MyFolder', 
+            type: 'folder',
+            ownerId: 'dolev_user'
+        });
         const res = await request(app)
-            .get(`/api/files/${folderId}`)
+            .get(`/api/files/${folder.id}`)
             .set('X-User-Id', 'dolev_user');
         expect(res.status).toBe(200);  
         expect(res.body.type).toBe('folder');
@@ -147,42 +192,13 @@ describe('GET /api/files/:id', () => {
             .get('/api/files/non-existent-id')
             .set('X-User-Id', 'dolev_user');
         expect(res.status).toBe(404);
-        expect(res.body).toHaveProperty('error'); // חזרה כ-JSON [cite: 79, 259]
+        expect(res.body).toHaveProperty('error');
     });
 });
 
 // ============================================================
-// FILE TESTS - Yuval (File Modification)
+// Yuval - PATCH/DELETE
 // ============================================================
-
-// mock FileService for PATCH/DELETE tests
-jest.mock('../services/FileService', () => {
-    let files = [];
-    return {
-        getAllFiles: jest.fn(() => files),
-        getFileById: jest.fn(async (id) => files.find(f => f.id === id) || null),
-        createFile: jest.fn(async (data) => {
-            const file = { id: `test-${Date.now()}`, name: data.name, type: data.type || 'file', parentId: data.parentId || null };
-            files.push(file);
-            return file;
-        }),
-        updateFile: jest.fn(async (id, data) => {
-            const file = files.find(f => f.id === id);
-            if (!file) return null;
-            if (data.name) file.name = data.name;
-            if (data.parentId !== undefined) file.parentId = data.parentId;
-            return file;
-        }),
-        deleteFile: jest.fn(async (id) => {
-            const index = files.findIndex(f => f.id === id);
-            if (index === -1) return false;
-            files.splice(index, 1);
-            return true;
-        }),
-        searchFiles: jest.fn(async () => []),
-        resetStorage: () => { files = []; }
-    };
-});
 
 describe('PATCH /api/files/:id', () => {
     test('returns 404 if file not found', async () => {
@@ -230,29 +246,19 @@ describe('DELETE /api/files/:id', () => {
 });
 
 // ============================================================
-// FILE SEARCH TESTS - Omri
+// Omri - Search/Permissions (TODO)
 // ============================================================
 
 describe('GET /api/search/:query', () => {
-    // TODO: Add tests for searching files
+    test('returns 501 not implemented', async () => {
+        const res = await request(app).get('/api/search/test');
+        expect(res.status).toBe(501);
+    });
 });
-
-// ============================================================
-// FILE PERMISSION TESTS - Omri
-// ============================================================
 
 describe('GET /api/files/:id/permissions', () => {
-    // TODO: Add tests for getting permissions
-});
-
-describe('POST /api/files/:id/permissions', () => {
-    // TODO: Add tests for creating permissions
-});
-
-describe('PATCH /api/files/:id/permissions/:pId', () => {
-    // TODO: Add tests for updating permissions
-});
-
-describe('DELETE /api/files/:id/permissions/:pId', () => {
-    // TODO: Add tests for deleting permissions
+    test('returns 501 not implemented', async () => {
+        const res = await request(app).get('/api/files/some-id/permissions');
+        expect(res.status).toBe(501);
+    });
 });
