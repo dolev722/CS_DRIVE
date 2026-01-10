@@ -64,8 +64,6 @@ exports.getFile = async (req, res) => {
 // Yuval section - implemented
 // =========================
 
-const FileService = require('../services/FileService');
-
 // PATCH /api/files/:id - update file name or move to different folder
 exports.updateFile = async (req, res) => {
     const { name, parentId } = req.body;
