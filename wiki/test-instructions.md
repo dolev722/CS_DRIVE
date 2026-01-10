@@ -11,6 +11,7 @@ npm test
 - `users.test.js` - PASS (user registration)
 - `tokens.test.js` - PASS (user login)
 - `files.test.js` - PASS (file CRUD)
+- `permissions.test.js` - PASS (file sharing)
 - `integration.test.js` - PASS (full user flows)
 - `app.test.js` - PASS (endpoint structure)
 

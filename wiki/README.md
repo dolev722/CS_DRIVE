@@ -17,6 +17,8 @@ cd web-server && npm test
 - `GET /api/users/:id` - Get user profile
 - `POST /api/tokens` - Login
 - `GET/POST/GET/:id/PATCH/:id/DELETE/:id /api/files` - File CRUD
+- `GET/POST /api/files/:id/permissions` - View/share permissions
+- `PATCH/DELETE /api/files/:id/permissions/:pId` - Update/revoke permission
 
 See [running-instructions.md](running-instructions.md) for verification steps.
 
