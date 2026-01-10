@@ -36,6 +36,21 @@ curl -X POST http://localhost:3000/api/tokens \
 # 4. List files (replace USER_ID with the id from login)
 curl http://localhost:3000/api/files -H "X-User-Id: USER_ID"
 # Expected: HTTP 200 with []
+
+# 5. Create a file
+curl -X POST http://localhost:3000/api/files \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: USER_ID" \
+  -d '{"name": "report.txt", "type": "file", "content": "Hello World"}'
+# Expected: HTTP 201 with Location header
+
+# 6. Search for files
+curl "http://localhost:3000/api/search/report" -H "X-User-Id: USER_ID"
+# Expected: HTTP 200 with array of matching files
+
+# 7. Get file permissions (replace FILE_ID)
+curl http://localhost:3000/api/files/FILE_ID/permissions -H "X-User-Id: USER_ID"
+# Expected: HTTP 200 with [] (empty until shared)
 ```
 
 ---

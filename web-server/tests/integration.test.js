@@ -208,4 +208,56 @@ describe('Full User Flow Integration', () => {
             .set('X-User-Id', userId2);
         expect(getRes.status).toBe(403);
     });
+
+    test('register -> create file -> search finds file', async () => {
+        // 1. Register & Login
+        await request(app).post('/api/users')
+            .send({ email: 'search@test.com', password: 'pass' });
+        const loginRes = await request(app).post('/api/tokens')
+            .send({ email: 'search@test.com', password: 'pass' });
+        const userId = loginRes.body.id;
+        
+        // 2. Create a file
+        await request(app)
+            .post('/api/files')
+            .set('X-User-Id', userId)
+            .send({ name: 'report.txt', type: 'file', content: 'Hello' });
+        
+        // 3. Mock searchFiles to return the file
+        FileService.searchFiles.mockResolvedValueOnce([
+            { id: 'file-1', name: 'report.txt', ownerId: userId }
+        ]);
+        
+        // 4. Search for file
+        const searchRes = await request(app)
+            .get('/api/search/report')
+            .set('X-User-Id', userId);
+        expect(searchRes.status).toBe(200);
+        expect(searchRes.body.length).toBe(1);
+        expect(searchRes.body[0].name).toBe('report.txt');
+    });
+
+    test('search only returns files user has access to', async () => {
+        // User 1 creates file
+        await request(app).post('/api/users').send({ email: 'owner@test.com', password: 'pass' });
+        const login1 = await request(app).post('/api/tokens').send({ email: 'owner@test.com', password: 'pass' });
+        const userId1 = login1.body.id;
+        
+        // User 2 searches
+        await request(app).post('/api/users').send({ email: 'searcher@test.com', password: 'pass' });
+        const login2 = await request(app).post('/api/tokens').send({ email: 'searcher@test.com', password: 'pass' });
+        const userId2 = login2.body.id;
+        
+        // searchFiles returns file owned by user1
+        FileService.searchFiles.mockResolvedValueOnce([
+            { id: 'file-1', name: 'report.txt', ownerId: userId1 }
+        ]);
+        
+        // User 2 searches - should not see user1's file (no permission)
+        const searchRes = await request(app)
+            .get('/api/search/report')
+            .set('X-User-Id', userId2);
+        expect(searchRes.status).toBe(200);
+        expect(searchRes.body.length).toBe(0); // filtered out
+    });
 });

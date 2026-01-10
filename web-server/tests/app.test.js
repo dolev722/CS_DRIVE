@@ -21,9 +21,4 @@ describe('Express App', () => {
 
 // tokens endpoint implemented - see tokens.test.js for tests
 
-describe('Search API endpoints exist', () => {
-    test('GET /api/search/:query returns 501', async () => {
-        const response = await request(app).get('/api/search/test');
-        expect(response.status).toBe(501);
-    });
-});
+// Search API implemented - see files.test.js for tests

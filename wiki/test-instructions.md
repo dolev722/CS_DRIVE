@@ -36,6 +36,8 @@ The `integration.test.js` file tests full user flows:
 - Register → Login → List files
 - Register → Login → Create file → Get file
 - Register → Login → Create folder → Create file in folder
+- Register → Create file → Search finds file
+- Search only returns files user has access to
 - Login with wrong password fails
 - File operations without X-User-Id fail
 - Cannot access other user's files

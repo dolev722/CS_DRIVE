@@ -291,13 +291,90 @@ describe('DELETE /api/files/:id', () => {
 });
 
 // ============================================================
-// Yuval - Search (TODO)
+// Yuval - Search
 // ============================================================
 
 describe('GET /api/search/:query', () => {
-    test('returns 501 not implemented', async () => {
+    
+    test('returns 200 with matching files by name', async () => {
+        // create files - only user's files should be returned
+        await FileService.createFile({ name: 'report.txt', ownerId: TEST_USER.id });
+        await FileService.createFile({ name: 'notes.txt', ownerId: TEST_USER.id });
+        await FileService.createFile({ name: 'other-report.txt', ownerId: 'other-user' });
+        
+        // mock searchFiles to return files matching query
+        FileService.searchFiles.mockResolvedValueOnce([
+            { id: 'f1', name: 'report.txt', ownerId: TEST_USER.id },
+            { id: 'f2', name: 'other-report.txt', ownerId: 'other-user' }
+        ]);
+        
+        const res = await request(app)
+            .get('/api/search/report')
+            .set('X-User-Id', TEST_USER.id);
+        
+        expect(res.status).toBe(200);
+        expect(Array.isArray(res.body)).toBe(true);
+    });
+
+    test('returns 200 with empty array when no matches', async () => {
+        FileService.searchFiles.mockResolvedValueOnce([]);
+        
+        const res = await request(app)
+            .get('/api/search/xyz')
+            .set('X-User-Id', TEST_USER.id);
+        
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual([]);
+    });
+
+    test('returns 400 if X-User-Id header missing', async () => {
         const res = await request(app).get('/api/search/test');
-        expect(res.status).toBe(501);
+        expect(res.status).toBe(400);
+    });
+
+    test('returns 401 if user not found', async () => {
+        const res = await request(app)
+            .get('/api/search/test')
+            .set('X-User-Id', 'nonexistent');
+        expect(res.status).toBe(401);
+    });
+
+    test('calls FileService.searchFiles with query', async () => {
+        FileService.searchFiles.mockResolvedValueOnce([]);
+        
+        await request(app)
+            .get('/api/search/myquery')
+            .set('X-User-Id', TEST_USER.id);
+        
+        expect(FileService.searchFiles).toHaveBeenCalledWith('myquery');
+    });
+
+    test('filters results to only accessible files (owned + shared)', async () => {
+        // searchFiles returns all matches, controller should filter
+        FileService.searchFiles.mockResolvedValueOnce([
+            { id: 'owned-file', name: 'report.txt', ownerId: TEST_USER.id },
+            { id: 'other-file', name: 'report2.txt', ownerId: 'other-user' }
+        ]);
+        
+        const res = await request(app)
+            .get('/api/search/report')
+            .set('X-User-Id', TEST_USER.id);
+        
+        expect(res.status).toBe(200);
+        // should only include files user owns or has permission to
+        // (permission check not mocked, so only owned files)
+        expect(res.body.every(f => f.ownerId === TEST_USER.id || f.hasPermission)).toBe(true);
+    });
+
+    test('returns 500 if searchFiles throws error', async () => {
+        FileService.searchFiles.mockRejectedValueOnce(new Error('TCP connection failed'));
+        
+        const res = await request(app)
+            .get('/api/search/test')
+            .set('X-User-Id', TEST_USER.id);
+        
+        expect(res.status).toBe(500);
+        expect(res.body.error).toBeDefined();
     });
 });
 
