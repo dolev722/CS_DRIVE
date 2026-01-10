@@ -3,3 +3,5 @@ build/
 .vscode/
 *.swp
 *.swo
+node_modules/
+web-server/node_modules/
