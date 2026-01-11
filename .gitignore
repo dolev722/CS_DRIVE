@@ -10,3 +10,7 @@ compressed_files/
 
 # VS Code settings (personal)
 .vscode/
+
+# React client
+client/node_modules/
+client/build/
