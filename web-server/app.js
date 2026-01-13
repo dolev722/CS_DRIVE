@@ -1,6 +1,11 @@
 const express = require('express');
+const cors = require('cors');
+const path = require('path');
 const app = express();
 const FileController = require('./controllers/FileController');
+
+// enable CORS for React development server
+app.use(cors());
 
 // parse JSON bodies
 app.use(express.json());
@@ -13,9 +18,12 @@ app.use('/api/files', require('./routes/files'));
 // search route (part of file operations, handled by FileController)
 app.get('/api/search/:query', FileController.search);
 
-// root endpoint
-app.get('/', (req, res) => {
-    res.json({ message: 'CS Drive Web Server' });
+// serve React build files
+app.use(express.static(path.join(__dirname, '../client/build')));
+
+// catch-all route for React Router (only for non-API routes)
+app.get(/^(?!\/api).*/, (req, res) => {
+    res.sendFile(path.join(__dirname, '../client/build', 'index.html'));
 });
 
 // only start listening if run directly (not when imported for tests)
