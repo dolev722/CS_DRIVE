@@ -106,9 +106,9 @@ describe('GET /api/files', () => {
         expect(res.body.length).toBe(0);
     });
 
-    it('should return 400 if X-User-Id header is missing', async () => {
+    it('should return 401 if auth header is missing', async () => {
         const res = await request(app).get('/api/files'); 
-        expect(res.status).toBe(400);
+        expect(res.status).toBe(401);
         expect(res.body).toHaveProperty('error');
     });
     
@@ -174,13 +174,13 @@ describe('POST /api/files', () => {
         expect(res.body).toHaveProperty('error');
     });
 
-    it('should return 400 if X-User-Id header is missing', async () => {
+    it('should return 401 if auth header is missing', async () => {
         const res = await request(app)
             .post('/api/files')
             .send({ name: 'no_header.txt', type: 'file' });
             
-        expect(res.status).toBe(400);
-        expect(res.body.error).toMatch(/header is required/i);
+        expect(res.status).toBe(401);
+        expect(res.body.error).toMatch(/header|authorization/i);
     });
 });
 

@@ -94,9 +94,9 @@ describe('Full User Flow Integration', () => {
             .post('/api/tokens')
             .send({ email: 'flow@test.com', password: 'secret123' });
         expect(loginRes.status).toBe(200);
-        expect(loginRes.body.id).toBe(userId);
+        expect(loginRes.body.token).toBeDefined();
         
-        // 3. List files (should be empty)
+        // 3. List files (should be empty) - use legacy X-User-Id for backward compat
         const filesRes = await request(app)
             .get('/api/files')
             .set('X-User-Id', userId);
@@ -138,11 +138,12 @@ describe('Full User Flow Integration', () => {
 
     test('register -> login -> create folder -> create file in folder', async () => {
         // 1. Register & Login
-        await request(app).post('/api/users')
+        const registerRes = await request(app).post('/api/users')
             .send({ email: 'folder@test.com', password: 'pass' });
+        const userId = registerRes.header['location'].split('/').pop();
         const loginRes = await request(app).post('/api/tokens')
             .send({ email: 'folder@test.com', password: 'pass' });
-        const userId = loginRes.body.id;
+        expect(loginRes.body.token).toBeDefined();
         
         // 2. Create folder
         const folderRes = await request(app)
@@ -182,15 +183,16 @@ describe('Full User Flow Integration', () => {
 
     test('file operations without X-User-Id fail', async () => {
         const res = await request(app).get('/api/files');
-        expect(res.status).toBe(400);
-        expect(res.body.error).toMatch(/header/i);
+        expect(res.status).toBe(401);
+        expect(res.body.error).toMatch(/header|authorization/i);
     });
 
     test('cannot access other user files', async () => {
         // User 1 creates a file
-        await request(app).post('/api/users').send({ email: 'user1@test.com', password: 'pass' });
+        const register1 = await request(app).post('/api/users').send({ email: 'user1@test.com', password: 'pass' });
+        const userId1 = register1.header['location'].split('/').pop();
         const login1 = await request(app).post('/api/tokens').send({ email: 'user1@test.com', password: 'pass' });
-        const userId1 = login1.body.id;
+        expect(login1.body.token).toBeDefined();
         
         const createRes = await request(app)
             .post('/api/files')
@@ -199,9 +201,10 @@ describe('Full User Flow Integration', () => {
         const fileId = createRes.header['location'].split('/').pop();
         
         // User 2 tries to access it
-        await request(app).post('/api/users').send({ email: 'user2@test.com', password: 'pass' });
+        const register2 = await request(app).post('/api/users').send({ email: 'user2@test.com', password: 'pass' });
+        const userId2 = register2.header['location'].split('/').pop();
         const login2 = await request(app).post('/api/tokens').send({ email: 'user2@test.com', password: 'pass' });
-        const userId2 = login2.body.id;
+        expect(login2.body.token).toBeDefined();
         
         const getRes = await request(app)
             .get(`/api/files/${fileId}`)
@@ -211,11 +214,12 @@ describe('Full User Flow Integration', () => {
 
     test('register -> create file -> search finds file', async () => {
         // 1. Register & Login
-        await request(app).post('/api/users')
+        const registerRes = await request(app).post('/api/users')
             .send({ email: 'search@test.com', password: 'pass' });
+        const userId = registerRes.header['location'].split('/').pop();
         const loginRes = await request(app).post('/api/tokens')
             .send({ email: 'search@test.com', password: 'pass' });
-        const userId = loginRes.body.id;
+        expect(loginRes.body.token).toBeDefined();
         
         // 2. Create a file
         await request(app)
@@ -239,14 +243,16 @@ describe('Full User Flow Integration', () => {
 
     test('search only returns files user has access to', async () => {
         // User 1 creates file
-        await request(app).post('/api/users').send({ email: 'owner@test.com', password: 'pass' });
+        const register1 = await request(app).post('/api/users').send({ email: 'owner@test.com', password: 'pass' });
+        const userId1 = register1.header['location'].split('/').pop();
         const login1 = await request(app).post('/api/tokens').send({ email: 'owner@test.com', password: 'pass' });
-        const userId1 = login1.body.id;
+        expect(login1.body.token).toBeDefined();
         
         // User 2 searches
-        await request(app).post('/api/users').send({ email: 'searcher@test.com', password: 'pass' });
+        const register2 = await request(app).post('/api/users').send({ email: 'searcher@test.com', password: 'pass' });
+        const userId2 = register2.header['location'].split('/').pop();
         const login2 = await request(app).post('/api/tokens').send({ email: 'searcher@test.com', password: 'pass' });
-        const userId2 = login2.body.id;
+        expect(login2.body.token).toBeDefined();
         
         // searchFiles returns file owned by user1
         FileService.searchFiles.mockResolvedValueOnce([

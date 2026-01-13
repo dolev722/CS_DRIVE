@@ -139,10 +139,10 @@ describe('GET /api/files/:id/permissions', () => {
         expect(res.status).toBe(404);
     });
 
-    test('returns 400 if X-User-Id missing', async () => {
+    test('returns 401 if auth header missing', async () => {
         const res = await request(app)
             .get(`/api/files/${TEST_FILE.id}/permissions`);
-        expect(res.status).toBe(400);
+        expect(res.status).toBe(401);
     });
 });
 

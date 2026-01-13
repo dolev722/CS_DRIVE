@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const FileController = require('../controllers/FileController');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth } = require('../middleware/jwtAuth'); // supports both JWT and legacy
 
 // all file routes require authentication
 router.use(requireAuth);

@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.3",
     "uuid": "^9.0.0"
   },
   "devDependencies": {
@@ -16,6 +17,8 @@
     "supertest": "^6.3.3"
   },
   "jest": {
-    "setupFiles": ["./tests/setup.js"]
+    "setupFiles": [
+      "./tests/setup.js"
+    ]
   }
 }
