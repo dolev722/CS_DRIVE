@@ -8,7 +8,7 @@ exports.requireAuth = (req, res, next) => {
     const userId = req.header('X-User-Id');
     
     if (!userId) {
-        return res.status(400).json({ error: 'X-User-Id header is required' });
+        return res.status(401).json({ error: 'X-User-Id header is required' });
     }
     
     // verify user exists

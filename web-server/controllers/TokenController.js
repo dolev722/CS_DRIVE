@@ -1,10 +1,14 @@
 // token controller - yuval (taking over from omri)
-// handles user login
+// handles user login with JWT
 
+const jwt = require('jsonwebtoken');
 const UserService = require('../services/UserService');
 
+// jwt secret from env or fallback for development
+const JWT_SECRET = process.env.JWT_SECRET || 'cs-drive-dev-secret';
+
 // POST /api/tokens - login
-// returns user id on success
+// returns JWT token on success
 exports.login = (req, res) => {
     const { email, password } = req.body;
     
@@ -27,6 +31,14 @@ exports.login = (req, res) => {
         return res.status(401).json({ error: 'invalid credentials' });
     }
     
-    // return only user id (never return password)
-    res.status(200).json({ id: user.id });
+    // generate JWT with user info (never include password)
+    const payload = {
+        id: user.id,
+        email: user.email,
+        name: user.name
+    };
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '24h' });
+    
+    // return the token
+    res.status(200).json({ token });
 };

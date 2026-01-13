@@ -186,9 +186,9 @@ describe('POST /api/users', () => {
 });
 
 describe('GET /api/users/:id', () => {
-    test('returns 400 if X-User-Id header missing', async () => {
+    test('returns 401 if auth header missing', async () => {
         const res = await request(app).get('/api/users/some-id');
-        expect(res.status).toBe(400);
+        expect(res.status).toBe(401);
     });
 
     test('returns 401 if X-User-Id is invalid', async () => {
