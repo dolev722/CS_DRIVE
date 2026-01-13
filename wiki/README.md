@@ -1,6 +1,28 @@
 # CS_DRIVE
 
-A Google Drive clone with a C++ TCP backend server and a Node.js REST API web server. The backend stores compressed text files using run-length encoding and handles multiple concurrent clients with a thread pool.
+A Google Drive clone with a C++ TCP backend server, Node.js REST API web server, and React frontend. The backend stores compressed text files using run-length encoding and handles multiple concurrent clients with a thread pool.
+
+## Assignment 4 - Quick Start
+
+```bash
+# 1. Build React frontend
+cd client
+npm install
+npm run build
+
+# 2. Run everything with Docker
+cd ..
+docker-compose up --build
+
+# 3. Access the app
+# Open browser: http://localhost:3000
+```
+
+**What's New in Assignment 4:**
+- React frontend with routing
+- JWT authentication
+- User interface for file management
+- Google Drive-inspired UI
 
 ## Assignment 3 - Quick Start
 
@@ -15,11 +37,18 @@ cd web-server && npm test
 **Implemented API endpoints:**
 - `POST /api/users` - Register user
 - `GET /api/users/:id` - Get user profile
-- `POST /api/tokens` - Login
+- `POST /api/tokens` - Login (returns JWT token)
 - `GET/POST/GET/:id/PATCH/:id/DELETE/:id /api/files` - File CRUD
 - `GET /api/search/:query` - Search files by name/content
 - `GET/POST /api/files/:id/permissions` - View/share permissions
 - `PATCH/DELETE /api/files/:id/permissions/:pId` - Update/revoke permission
+
+**Frontend:**
+- Login and registration screens
+- File browser with folder navigation
+- File upload and management
+- Search functionality
+- Permission sharing
 
 See [running-instructions.md](running-instructions.md) for verification steps.
 
@@ -30,8 +59,9 @@ See [running-instructions.md](running-instructions.md) for verification steps.
 
 ## Architecture
 
+- **React Frontend** - Single-page application with React Router
+- **Node.js Web Server** (port 3000) - Serves React app + REST API for user management, file metadata, and permissions
 - **C++ TCP Server** (port 8080) - Handles file storage, compression, and search
-- **Node.js Web Server** (port 3000) - REST API for user management, file metadata, and permissions
 - **Communication** - Node.js server communicates with C++ server via TCP
 
 ## What it does
@@ -48,10 +78,21 @@ Files are stored in `compressed_files/` and persist between runs.
 
 ### Node.js Web Server
 The REST API provides:
-- User registration and authentication
+- User registration and JWT authentication
 - File and folder management with metadata
 - Permission-based file sharing
 - Search across file names and content (via C++ server)
+- Serves the React frontend from `/client/build`
+- CORS support for development
+
+### React Frontend
+The React app provides:
+- User login and registration UI
+- File browser with folder navigation
+- File upload and management interface
+- Search functionality
+- Permission sharing UI
+- Responsive, Google Drive-inspired design
 
 ## Running it
 
@@ -113,12 +154,18 @@ cd build && ctest
 - `src/server/` - TCP server code with thread pool implementation
 - `src/commands/` - Command implementations (POST, GET, DELETE, SEARCH)
 - `src/IO/` - File manager with thread safety
+- `client/` - React frontend application
+  - `src/pages/` - Page components (Login, Register, FileBrowser, etc.)
+  - `src/components/` - Reusable UI components
+  - `src/services/` - API service functions
+  - `src/context/` - React context (auth state management)
+  - `build/` - Production build (served by Express)
 - `web-server/` - Node.js REST API server
   - `routes/` - API endpoints
   - `controllers/` - Request handlers
   - `services/` - Business logic (UserService, FileService, TCPClient)
-  - `models/` - Data models (User, File, Permission)
-  - `tests/` - Jest test suites
+  - `middleware/` - JWT authentication
+  - `tests/` - Jest test suites (87 tests, all passing)
 - `tests/` - C++ test suites (89 tests, all passing)
 
 ## How it works
@@ -145,9 +192,11 @@ All 89 tests pass. Includes tests for:
 ### Node.js Tests
 Run with `npm test` in the `web-server/` directory. Tests verify:
 - API endpoint structure
-- User registration and authentication
+- User registration and JWT authentication
 - File CRUD operations
 - Permission management
+- Static file serving and CORS
+- React app routing
 
 Run specific C++ tests:
 ```bash

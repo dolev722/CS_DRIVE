@@ -1,5 +1,27 @@
 # Running Instructions
 
+## Assignment 4 - Quick Start (Docker Compose)
+
+**Note:** For Assignment 4, you need to build the React app first.
+
+```bash
+# 1. Build React frontend
+cd client
+npm install
+npm run build
+
+# 2. Start both C++ server and Node.js web server
+cd ..
+docker-compose up --build
+```
+
+This starts:
+- C++ TCP Server on `localhost:8080`
+- Node.js Web Server on `localhost:3000` (serves React app + API)
+- React App accessible at `http://localhost:3000`
+
+---
+
 ## Assignment 3 - Quick Start (Docker Compose)
 
 The easiest way to run the complete system for Assignment 3:
