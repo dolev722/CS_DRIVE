@@ -6,7 +6,7 @@ const ProtectedRoute = ({ children }) => {
     const { token } = useContext(AuthContext);
 
     if (!token) {
-        // אם אין טוקן, מחזירים אותו לדף הלוגין
+        // if no token return to login page
         return <Navigate to="/login" />;
     }
 
