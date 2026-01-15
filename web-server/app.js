@@ -19,11 +19,11 @@ app.use('/api/files', require('./routes/files'));
 app.get('/api/search/:query', FileController.search);
 
 // serve React build files
-app.use(express.static(path.join(__dirname, '../client/build')));
+app.use(express.static(path.join(__dirname, 'client/build')));
 
 // catch-all route for React Router (only for non-API routes)
 app.get(/^(?!\/api).*/, (req, res) => {
-    res.sendFile(path.join(__dirname, '../client/build', 'index.html'));
+    res.sendFile(path.join(__dirname, 'client/build', 'index.html'));
 });
 
 // only start listening if run directly (not when imported for tests)
