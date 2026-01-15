@@ -5,7 +5,6 @@ import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout/Layout';
 import Login from './pages/Login';
-import Register from './pages/Register';
 import Home from './pages/Home';
 import SharedFiles from './pages/SharedFiles';
 import Trash from './pages/Trash';
