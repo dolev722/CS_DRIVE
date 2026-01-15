@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-const AuthContext = createContext();
+export const AuthContext = createContext();
 
 export { AuthContext }; // Export AuthContext
 
