@@ -4,10 +4,23 @@ const StorageNameMapper = require('./StorageNameMapper');
 
 let files = [];
 
-exports.getAllFiles = (parentId = null) => {
-    // If parentId is provided, filter files by that parent.
-    // If no parentId is provided (null), return files from the root directory.
-    return files.filter(file => file.parentId === parentId);
+exports.getAllFiles = (parentId) => {
+    // If no parentId argument or explicitly undefined/null from controller, return ALL files
+    // Otherwise filter by the specified parentId
+    console.log(`[FileService.getAllFiles] Called with parentId: ${parentId} (type: ${typeof parentId})`);
+    console.log(`[FileService.getAllFiles] Total files in memory: ${files.length}`);
+    
+    // Return all files if parentId is not provided as an argument
+    if (arguments.length === 0 || parentId === undefined || parentId === null) {
+        const result = files.filter(file => !file.deleted);
+        console.log(`[FileService.getAllFiles] Returning ALL files (${result.length}):`, result.map(f => ({ id: f.id, name: f.name, parentId: f.parentId })));
+        return result;
+    }
+    
+    // Filter by specific parentId
+    const result = files.filter(file => file.parentId === parentId && !file.deleted);
+    console.log(`[FileService.getAllFiles] Returning files with parentId=${parentId} (${result.length}):`, result.map(f => ({ id: f.id, name: f.name, parentId: f.parentId })));
+    return result;
 };
 
 // return detais on the object of this ID, and if itws file - also his context
@@ -81,7 +94,8 @@ exports.createFile = async (data) => {
         type: data.type || 'file',
         parentId: data.parentId || null,
         ownerId: data.ownerId,
-        createdAt: new Date()
+        createdAt: new Date(),
+        deleted: false
     };
     if (newFile.type === 'file') {
         try {
@@ -99,6 +113,9 @@ exports.createFile = async (data) => {
         }
     }
     files.push(newFile);
+    console.log(`[FileService] Created file/folder: ${newFile.name} (id: ${newFile.id}, parentId: ${newFile.parentId})`);
+    console.log(`[FileService] Total files in memory: ${files.length}`);
+    console.log('[FileService] All files:', files.map(f => ({ id: f.id, name: f.name, parentId: f.parentId })));
     return newFile;
 };
 
@@ -135,30 +152,21 @@ exports.updateFile = async (id, data) => {
 };
 
 exports.deleteFile = async (id) => {
-    const index = files.findIndex(f => f.id === id);
-    if (index === -1) return false;
+    const file = files.find(f => f.id === id);
+    if (!file) return false;
 
-    const file = files[index];
+    // Soft delete - mark as deleted instead of removing
+    file.deleted = true;
+    file.deletedAt = new Date();
 
-    if (file.type === 'file') {
-        try {
-            const storageName = StorageNameMapper.getStorageName(file);
-            const response = await tcpClient.deleteFile(storageName); 
-            if (response && response.includes("404 Not Found")) {
-                throw new Error("File not found on physical storage");
-            }
-        } catch (error) {
-            console.error("Failed to delete from C++ server:", error);
-            throw new Error("Could not delete file from storage");
-        }
-    } else if (file.type === 'folder') {
-        const children = files.filter(f => f.parentId === id);
+    // Recursively soft delete children if it's a folder
+    if (file.type === 'folder') {
+        const children = files.filter(f => f.parentId === id && !f.deleted);
         for (const child of children) {
             await exports.deleteFile(child.id);
         }
     }
 
-    files.splice(index, 1);
     return true;
 };
 
@@ -177,6 +185,66 @@ exports.searchFiles = async (query) => {
             file.name.toLowerCase().includes(query.toLowerCase())
         );
     }
+};
+
+// get files in trash for a user
+exports.getTrashedFiles = (userId) => {
+    return files.filter(file => file.deleted === true && file.ownerId === userId);
+};
+
+// restore a file from trash
+exports.restoreFile = (id) => {
+    const file = files.find(f => f.id === id);
+    if (!file) return false;
+    
+    file.deleted = false;
+    delete file.deletedAt;
+    return true;
+};
+
+// permanently delete a file (actually remove it)
+exports.permanentlyDeleteFile = async (id) => {
+    const index = files.findIndex(f => f.id === id);
+    if (index === -1) return false;
+
+    const file = files[index];
+
+    // Delete from C++ storage if it's a file
+    if (file.type === 'file') {
+        try {
+            const storageName = StorageNameMapper.getStorageName(file);
+            await tcpClient.deleteFile(storageName);
+        } catch (error) {
+            console.error("Failed to delete from C++ server:", error);
+            // Continue anyway to remove from metadata
+        }
+    } else if (file.type === 'folder') {
+        // Permanently delete all children
+        const children = files.filter(f => f.parentId === id);
+        for (const child of children) {
+            await exports.permanentlyDeleteFile(child.id);
+        }
+    }
+
+    // Actually remove from array
+    files.splice(index, 1);
+    return true;
+};
+
+// get files shared with a user (where user has permissions)
+exports.getSharedWithUser = (userId, PermissionService) => {
+    // Get all permissions for this user
+    const userPermissions = PermissionService.getPermissionsByUserId(userId);
+    
+    // Get the fileIds from those permissions
+    const sharedFileIds = userPermissions.map(p => p.fileId);
+    
+    // Return files that are shared with this user and not deleted
+    return files.filter(file => 
+        sharedFileIds.includes(file.id) && 
+        !file.deleted &&
+        file.ownerId !== userId  // Don't show files they own
+    );
 };
 
 exports.resetStorage = () => {
