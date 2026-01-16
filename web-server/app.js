@@ -7,8 +7,9 @@ const FileController = require('./controllers/FileController');
 // enable CORS for React development server
 app.use(cors());
 
-// parse JSON bodies
-app.use(express.json());
+// parse JSON bodies with increased size limit for file uploads
+app.use(express.json({ limit: '100mb' }));
+app.use(express.urlencoded({ limit: '100mb', extended: true }));
 
 // routes
 app.use('/api/users', require('./routes/users'));
