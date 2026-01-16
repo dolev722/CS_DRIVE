@@ -32,6 +32,26 @@ exports.createUser = (req, res) => {
     res.status(201).location(`/api/users/${user.id}`).send();
 };
 
+// GET /api/users?email=xxx - find user by email
+// never returns password
+exports.getUserByEmail = (req, res) => {
+    const email = req.query.email;
+    
+    if (!email) {
+        return res.status(400).json({ error: 'email query parameter required' });
+    }
+    
+    const user = UserService.getUserByEmail(email);
+    
+    if (!user) {
+        return res.status(404).json({ error: 'user not found' });
+    }
+    
+    // strip password before sending
+    const { password, ...safeUser } = user;
+    res.json(safeUser);
+};
+
 // GET /api/users/:id - get user profile
 // never returns password
 exports.getUser = (req, res) => {
