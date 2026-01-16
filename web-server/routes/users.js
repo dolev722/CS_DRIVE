@@ -6,6 +6,9 @@ const { requireAuth } = require('../middleware/jwtAuth'); // supports both JWT a
 // POST /api/users - register new user (NO auth - creating account)
 router.post('/', UserController.createUser);
 
+// GET /api/users?email=xxx - find user by email (requires auth)
+router.get('/', requireAuth, UserController.getUserByEmail);
+
 // GET /api/users/:id - get user profile (requires auth)
 router.get('/:id', requireAuth, UserController.getUser);
 
