@@ -1,5 +1,6 @@
 const tcpClient = require('./TCPClient');
 const { v4: uuidv4 } = require('uuid');
+const StorageNameMapper = require('./StorageNameMapper');
 
 let files = [];
 
@@ -19,8 +20,9 @@ exports.getFileById = async (id) => {
 
     if (fileMetadata.type === 'file') {
         try {
-            // Using fileMetadata.name because the C++ server stores files by their original name
-            const content = await tcpClient.getFile(fileMetadata.name);            
+            // use storage name (sanitized) for c++ operations
+            const storageName = StorageNameMapper.getStorageName(fileMetadata);
+            const content = await tcpClient.getFile(storageName);            
             
             return { ...fileMetadata, content };
         } catch (error) {
@@ -32,14 +34,50 @@ exports.getFileById = async (id) => {
     return fileMetadata;
 };
 
+// helper to check if file name exists in same folder
+function fileNameExistsInFolder(name, parentId, ownerId) {
+    return files.some(f => 
+        f.name === name && 
+        f.parentId === parentId && 
+        f.ownerId === ownerId
+    );
+}
+
+// helper to generate unique name like "file (1).txt", "file (2).txt"
+function getUniqueName(baseName, parentId, ownerId) {
+    if (!fileNameExistsInFolder(baseName, parentId, ownerId)) {
+        return baseName;
+    }
+    
+    // split name and extension
+    const lastDotIndex = baseName.lastIndexOf('.');
+    const hasExtension = lastDotIndex > 0;
+    const nameWithoutExt = hasExtension ? baseName.substring(0, lastDotIndex) : baseName;
+    const extension = hasExtension ? baseName.substring(lastDotIndex) : '';
+    
+    // try (1), (2), (3) etc until we find available name
+    let counter = 1;
+    let newName;
+    do {
+        newName = `${nameWithoutExt} (${counter})${extension}`;
+        counter++;
+    } while (fileNameExistsInFolder(newName, parentId, ownerId));
+    
+    return newName;
+}
+
 exports.createFile = async (data) => {
     if (!data || !data.name || data.name.trim() === "") {
         throw new Error("Name is required"); 
     }
+    
+    // check for duplicates and rename if needed (like google drive)
+    const uniqueName = getUniqueName(data.name, data.parentId || null, data.ownerId);
+    
     const id = uuidv4(); 
-    const newFile = { // create object
+    const newFile = { 
         id: id,
-        name: data.name,
+        name: uniqueName, // use unique name if duplicate exists
         type: data.type || 'file',
         parentId: data.parentId || null,
         ownerId: data.ownerId,
@@ -47,7 +85,11 @@ exports.createFile = async (data) => {
     };
     if (newFile.type === 'file') {
         try {
-            const response = await tcpClient.postFile(data.name, data.content || ""); 
+            // sanitize filename for c++ backend
+            const storageName = StorageNameMapper.sanitize(uniqueName);
+            newFile.storageName = storageName;
+            
+            const response = await tcpClient.postFile(storageName, data.content || ""); 
             if (response.includes("404 Not Found")) {
                 throw new Error("404 Not Found");
             }
@@ -69,9 +111,14 @@ exports.updateFile = async (id, data) => {
     if (data.name && data.name !== file.name) {
         if (file.type === 'file') {
             try {
-                const content = await tcpClient.getFile(file.name);
-                await tcpClient.postFile(data.name, content);
-                await tcpClient.deleteFile(file.name);
+                const oldStorageName = StorageNameMapper.getStorageName(file);
+                const newStorageName = StorageNameMapper.sanitize(data.name);
+                
+                const content = await tcpClient.getFile(oldStorageName);
+                await tcpClient.postFile(newStorageName, content);
+                await tcpClient.deleteFile(oldStorageName);
+                
+                file.storageName = newStorageName;
             } catch (error) {
                 console.error("Failed to update file name in C++ storage:", error);
                 throw new Error("Storage update failed");
@@ -95,7 +142,8 @@ exports.deleteFile = async (id) => {
 
     if (file.type === 'file') {
         try {
-            const response = await tcpClient.deleteFile(file.name); 
+            const storageName = StorageNameMapper.getStorageName(file);
+            const response = await tcpClient.deleteFile(storageName); 
             if (response && response.includes("404 Not Found")) {
                 throw new Error("File not found on physical storage");
             }
