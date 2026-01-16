@@ -7,6 +7,7 @@ import ContextMenu from './ContextMenu';
 import ShareDialog from './ShareDialog';
 import NewFolderDialog from './NewFolderDialog';
 import UploadDialog from './UploadDialog';
+import ConfirmDialog from '../ConfirmDialog/ConfirmDialog';
 import './FileBrowser.css';
 
 const FileBrowser = ({ folderId = null }) => {
@@ -22,6 +23,7 @@ const FileBrowser = ({ folderId = null }) => {
   const [showNewFolderDialog, setShowNewFolderDialog] = useState(false);
   const [showUploadDialog, setShowUploadDialog] = useState(false);
   const [breadcrumbPath, setBreadcrumbPath] = useState([]);
+  const [notification, setNotification] = useState(null);
 
   // Fetch files
   useEffect(() => {
@@ -33,11 +35,8 @@ const FileBrowser = ({ folderId = null }) => {
       setLoading(true);
       setError(null);
       
-      const url = folderId 
-        ? `/api/files/${folderId}` 
-        : '/api/files';
-      
-      const response = await fetch(`http://localhost:3000${url}`, {
+      // Always fetch all files from the server
+      const response = await fetch('http://localhost:3000/api/files', {
         headers: {
           'Authorization': `Bearer ${token}`,
           'X-User-Id': user.id
@@ -48,29 +47,31 @@ const FileBrowser = ({ folderId = null }) => {
         throw new Error('Failed to fetch files');
       }
 
+      const allFiles = await response.json();
+      console.log('All files from server:', allFiles);
+      console.log('Current folderId for filtering:', folderId);
+      
       let data;
       if (folderId) {
-        // If we're fetching a specific folder, we need to get its children
-        const folderData = await response.json();
-        // Fetch all files to find children of this folder
-        const allFilesResponse = await fetch('http://localhost:3000/api/files', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'X-User-Id': user.id
-          }
+        // Filter to show only children of current folder
+        data = allFiles.filter(f => {
+          console.log(`Comparing file ${f.name}: parentId="${f.parentId}" with folderId="${folderId}"`);
+          return f.parentId === folderId;
         });
-        const allFiles = await allFilesResponse.json();
-        data = allFiles.filter(f => f.parentId === folderId);
+        console.log('Filtered files for folder:', data);
         
         // Build breadcrumb path
         await buildBreadcrumbPath(folderId, allFiles);
       } else {
-        data = await response.json();
+        // Show only root files (parentId is null or undefined)
+        data = allFiles.filter(f => f.parentId === null || f.parentId === undefined);
+        console.log('Root files:', data);
         setBreadcrumbPath([]);
       }
 
       setFiles(Array.isArray(data) ? data : []);
     } catch (err) {
+      console.error('Fetch files error:', err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -135,10 +136,7 @@ const FileBrowser = ({ folderId = null }) => {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(`Are you sure you want to delete "${selectedFile.name}"?`)) {
-      return;
-    }
-
+    const fileName = selectedFile.name;
     try {
       const response = await fetch(`http://localhost:3000/api/files/${selectedFile.id}`, {
         method: 'DELETE',
@@ -151,6 +149,10 @@ const FileBrowser = ({ folderId = null }) => {
       if (!response.ok) {
         throw new Error('Failed to delete');
       }
+
+      // Show notification banner
+      setNotification(`"${fileName}" moved to trash`);
+      setTimeout(() => setNotification(null), 3000);
 
       await fetchFiles();
       closeContextMenu();
@@ -189,6 +191,19 @@ const FileBrowser = ({ folderId = null }) => {
 
   const handleCreateFolder = async (folderName) => {
     try {
+      const body = {
+        name: folderName,
+        type: 'folder'
+      };
+      
+      // Only include parentId if we're inside a folder (not at root)
+      if (folderId) {
+        body.parentId = folderId;
+      }
+      
+      console.log('Creating folder with body:', body);
+      console.log('Current folderId:', folderId);
+      
       const response = await fetch('http://localhost:3000/api/files', {
         method: 'POST',
         headers: {
@@ -196,26 +211,40 @@ const FileBrowser = ({ folderId = null }) => {
           'Authorization': `Bearer ${token}`,
           'X-User-Id': user.id
         },
-        body: JSON.stringify({
-          name: folderName,
-          type: 'folder',
-          parentId: folderId
-        })
+        body: JSON.stringify(body)
       });
 
       if (!response.ok) {
-        throw new Error('Failed to create folder');
+        const errorData = await response.json().catch(() => ({}));
+        console.error('Create folder error:', response.status, errorData);
+        throw new Error(errorData.error || `Failed to create folder (${response.status})`);
       }
 
+      console.log('Folder created successfully');
       await fetchFiles();
       setShowNewFolderDialog(false);
     } catch (err) {
-      alert(`Error: ${err.message}`);
+      console.error('Create folder exception:', err);
+      alert(`Error creating folder: ${err.message}`);
     }
   };
 
   const handleUploadFile = async (fileName, content) => {
     try {
+      const body = {
+        name: fileName,
+        type: 'file',
+        content: content
+      };
+      
+      // Only include parentId if we're inside a folder (not at root)
+      if (folderId) {
+        body.parentId = folderId;
+      }
+      
+      console.log('Uploading file with body (content truncated):', { ...body, content: content?.substring(0, 50) + '...' });
+      console.log('Current folderId:', folderId);
+      
       const response = await fetch('http://localhost:3000/api/files', {
         method: 'POST',
         headers: {
@@ -223,24 +252,21 @@ const FileBrowser = ({ folderId = null }) => {
           'Authorization': `Bearer ${token}`,
           'X-User-Id': user.id
         },
-        body: JSON.stringify({
-          name: fileName,
-          type: 'file',
-          content: content,
-          parentId: folderId
-        })
+        body: JSON.stringify(body)
       });
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+        console.error('Upload file error:', response.status, errorData);
         throw new Error(errorData.error || `Server returned ${response.status}`);
       }
 
+      console.log('File uploaded successfully');
       await fetchFiles();
       setShowUploadDialog(false);
     } catch (err) {
-      console.error('Upload error:', err);
-      alert(`Error: ${err.message}`);
+      console.error('Upload exception:', err);
+      alert(`Error uploading file: ${err.message}`);
     }
   };
 
@@ -348,6 +374,13 @@ const FileBrowser = ({ folderId = null }) => {
           onSubmit={handleUploadFile}
           onClose={() => setShowUploadDialog(false)}
         />
+      )}
+
+      {/* Notification Banner */}
+      {notification && (
+        <div className="notification-banner">
+          {notification}
+        </div>
       )}
     </div>
   );
