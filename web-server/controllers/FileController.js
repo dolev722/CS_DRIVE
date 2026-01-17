@@ -16,11 +16,12 @@ exports.listFiles = async (req, res) => {
         if (!userId) {
             return res.status(400).json({ error: 'X-User-Id header is required' });
         }
-        const allFiles = await FileService.getAllFiles();
-        const userRootFiles = allFiles.filter(file => 
-            file.ownerId === userId && (file.parentId === null || file.parentId === undefined)
-        );
-        return res.status(200).json(userRootFiles);
+        // Call with undefined to get ALL files (not just root)
+        const allFiles = FileService.getAllFiles(undefined);
+        // Return ALL files owned by the user (not just root files)
+        // The frontend will filter by parentId as needed
+        const userFiles = allFiles.filter(file => file.ownerId === userId);
+        return res.status(200).json(userFiles);
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }
@@ -277,6 +278,84 @@ exports.deletePermission = async (req, res) => {
         }
         
         PermissionService.deletePermission(pId);
+        res.status(204).send();
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// GET /api/files/shared - get files shared with current user
+exports.getSharedFiles = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const sharedFiles = FileService.getSharedWithUser(userId, PermissionService);
+        res.status(200).json(sharedFiles);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// GET /api/files/trash - get deleted files for current user
+exports.getTrashedFiles = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const trashedFiles = FileService.getTrashedFiles(userId);
+        res.status(200).json(trashedFiles);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// POST /api/files/:id/restore - restore file from trash
+exports.restoreFile = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user.id;
+        
+        const file = await FileService.getFileById(id);
+        if (!file) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        
+        // only owner can restore
+        if (file.ownerId !== userId) {
+            return res.status(403).json({ error: 'access denied' });
+        }
+        
+        const restored = FileService.restoreFile(id);
+        if (!restored) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        
+        res.status(204).send();
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// DELETE /api/files/:id/permanent - permanently delete file
+exports.permanentlyDeleteFile = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user.id;
+        
+        const file = await FileService.getFileById(id);
+        if (!file) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        
+        // only owner can permanently delete
+        if (file.ownerId !== userId) {
+            return res.status(403).json({ error: 'access denied' });
+        }
+        
+        const deleted = await FileService.permanentlyDeleteFile(id);
+        if (!deleted) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        
+        // clean up permissions
+        PermissionService.deletePermissionsByFileId(id);
         res.status(204).send();
     } catch (error) {
         res.status(500).json({ error: error.message });

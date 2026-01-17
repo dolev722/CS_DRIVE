@@ -186,6 +186,7 @@ const Register = () => {
               onChange={handleChange}
               className={errors.email ? 'error' : ''}
               placeholder="Enter your email"
+              autoComplete="email"
               required
             />
             {errors.email && (
@@ -204,6 +205,7 @@ const Register = () => {
               onChange={handleChange}
               className={errors.name ? 'error' : ''}
               placeholder="Enter your name"
+              autoComplete="name"
               required
             />
             {errors.name && (
@@ -222,6 +224,7 @@ const Register = () => {
               onChange={handleChange}
               className={errors.password ? 'error' : ''}
               placeholder="At least 8 characters with letters & symbols"
+              autoComplete="new-password"
               required
             />
             {errors.password && (
@@ -240,6 +243,7 @@ const Register = () => {
               onChange={handleChange}
               className={errors.confirmPassword ? 'error' : ''}
               placeholder="Re-enter your password"
+              autoComplete="new-password"
               required
             />
             {errors.confirmPassword && (

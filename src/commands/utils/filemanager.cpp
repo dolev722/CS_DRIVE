@@ -25,12 +25,12 @@ bool filemanager::writeFile(const std::string& filename, const std::string& cont
     std::lock_guard<std::mutex> lock(file_mutex);
     std::string path = getFilePath(filename);
     
-    // Check existence first to prevent overwriting
-    if (fs::exists(path)) {
-        return false;
-    }
-
-    std::ofstream file(path);
+    // allow overwrites - duplicate handling will be done at node.js layer
+    // (future enhancement: add dialog like google drive for replace/keep both)
+    
+    // use binary mode to preserve base64 image data without corruption
+    // std::ios::trunc ensures file is overwritten if it exists
+    std::ofstream file(path, std::ios::binary | std::ios::trunc);
     
     if (!file.is_open()) {
         return false;
@@ -46,7 +46,8 @@ bool filemanager::readFile(const std::string& filename, std::string& output) {
     
     if (!fs::exists(path)) return false;
 
-    std::ifstream file(path);
+    // use binary mode to read base64 image data without corruption
+    std::ifstream file(path, std::ios::binary);
     if (!file.is_open()) return false;
 
     std::stringstream buffer;
