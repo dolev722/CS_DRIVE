@@ -125,6 +125,18 @@ exports.updateFile = async (id, data) => {
         return null;
     }
 
+    // Handle content update for files
+    if (data.content !== undefined && file.type === 'file') {
+        try {
+            const storageName = StorageNameMapper.getStorageName(file);
+            await tcpClient.postFile(storageName, data.content);
+        } catch (error) {
+            console.error("Failed to update file content in C++ storage:", error);
+            throw new Error("Content update failed");
+        }
+    }
+
+    // Handle name update
     if (data.name && data.name !== file.name) {
         if (file.type === 'file') {
             try {
@@ -236,15 +248,32 @@ exports.getSharedWithUser = (userId, PermissionService) => {
     // Get all permissions for this user
     const userPermissions = PermissionService.getPermissionsByUserId(userId);
     
+    // Create a map of fileId -> permission level
+    const permissionMap = {};
+    userPermissions.forEach(p => {
+        permissionMap[p.fileId] = p.permission;
+    });
+    
     // Get the fileIds from those permissions
     const sharedFileIds = userPermissions.map(p => p.fileId);
     
-    // Return files that are shared with this user and not deleted
-    return files.filter(file => 
-        sharedFileIds.includes(file.id) && 
-        !file.deleted &&
-        file.ownerId !== userId  // Don't show files they own
-    );
+    // Return all shared files (not just top-level) so users can navigate into folders
+    const sharedFiles = files.filter(file => {
+        // Must be shared with user
+        if (!sharedFileIds.includes(file.id)) return false;
+        // Must not be deleted
+        if (file.deleted) return false;
+        // Must not be owned by user
+        if (file.ownerId === userId) return false;
+        
+        return true;
+    });
+    
+    // Return with permission level included
+    return sharedFiles.map(file => ({
+        ...file,
+        userPermission: permissionMap[file.id]
+    }));
 };
 
 exports.resetStorage = () => {

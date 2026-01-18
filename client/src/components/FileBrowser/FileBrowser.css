@@ -495,14 +495,14 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .files-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
-  }
-  
-  .file-item {
-    padding: 12px;
-  }
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  padding: 20px;
+  overflow-y: auto;
+  max-height: calc(100vh - 200px);
+}
   
   .file-icon {
     font-size: 36px;

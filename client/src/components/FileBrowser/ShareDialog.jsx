@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import ConfirmDialog from '../ConfirmDialog/ConfirmDialog';
+import UserAvatar from '../UserAvatar/UserAvatar';
 
 const ShareDialog = ({ file, onClose }) => {
   const { token, user } = useAuth();
@@ -209,7 +210,7 @@ const ShareDialog = ({ file, onClose }) => {
             {/* Owner */}
             <div className="permission-item">
               <div className="permission-user">
-                <span className="user-icon">👤</span>
+                <UserAvatar user={user} size={40} />
                 <div>
                   <div style={{ fontSize: '16px', fontWeight: '500', color: '#202124' }}>
                     {user.name || user.email.split('@')[0]} (You)
@@ -230,7 +231,7 @@ const ShareDialog = ({ file, onClose }) => {
               permissions.map((perm) => (
                 <div key={perm.id} className="permission-item">
                     <div className="permission-user">
-                      <span className="user-icon">👤</span>
+                      <UserAvatar user={perm.userDetails} size={40} />
                       <div>
                         <div style={{ fontSize: '16px', fontWeight: '500', color: '#202124' }}>
                           {perm.userDetails?.name || perm.userDetails?.email?.split('@')[0] || perm.userId}

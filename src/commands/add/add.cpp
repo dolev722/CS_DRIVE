@@ -14,6 +14,30 @@ namespace fs = std::filesystem;
 // Constructor injection: Initialize with the shared filemanager
 Add::Add(std::shared_ptr<filemanager> fm) : fm(fm) {}
 
+// Base64 decoding function
+std::string Add::decodeBase64(const std::string& encoded) {
+    static const std::string base64_chars = 
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        "abcdefghijklmnopqrstuvwxyz"
+        "0123456789+/";
+    
+    std::string decoded;
+    std::vector<int> T(256, -1);
+    for (int i = 0; i < 64; i++) T[base64_chars[i]] = i;
+    
+    int val = 0, valb = -8;
+    for (unsigned char c : encoded) {
+        if (T[c] == -1) break;
+        val = (val << 6) + T[c];
+        valb += 6;
+        if (valb >= 0) {
+            decoded.push_back(char((val >> valb) & 0xFF));
+            valb -= 8;
+        }
+    }
+    return decoded;
+}
+
 std::string Add::compressRLE(const std::string& input) {
     // edge case - empty string
     if (input.empty()) {
@@ -73,8 +97,11 @@ void Add::execute(std::string rest_of_line, IOutputWriter& output_writer) {
         text = "";
     }
     
+    // Decode base64 content (sent from Node.js)
+    std::string decoded_text = decodeBase64(text);
+    
     // Compress the text using the RLE algorithm
-    std::string compressed_text = compressRLE(text);
+    std::string compressed_text = compressRLE(decoded_text);
 
     // Delegate write operation to the thread-safe filemanager
     // returns true if successful, false if file already exists

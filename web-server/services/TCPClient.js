@@ -65,7 +65,9 @@ exports.sendCommand = (command, retries = 5) => {
 
 
 exports.postFile = async (filename, content) => {
-    return await exports.sendCommand(`POST ${filename} ${content}`);
+    // Encode content to base64 to preserve newlines and special characters
+    const encodedContent = Buffer.from(content || '').toString('base64');
+    return await exports.sendCommand(`POST ${filename} ${encodedContent}`);
 };
 
 exports.getFile = async (filename) => {

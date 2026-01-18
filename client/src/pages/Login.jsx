@@ -1,6 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
+
+// Test user credentials - same as AuthContext
+const TEST_USERS = [
+  { email: 'johndoe@gmail.com', password: 'Meemaw123@', name: 'John Doe' },
+  { email: 'janedoe@gmail.com', password: 'Meemaw123@', name: 'Jane Doe' }
+];
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -9,6 +15,24 @@ const Login = () => {
   
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  // Ensure test users are registered when login page loads
+  useEffect(() => {
+    const ensureTestUsers = async () => {
+      for (const testUser of TEST_USERS) {
+        try {
+          await fetch('http://localhost:3000/api/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(testUser)
+          });
+        } catch (err) {
+          // Ignore - users might already exist
+        }
+      }
+    };
+    ensureTestUsers();
+  }, []);
 
   const mySubmitFunc = async (e) => {
     e.preventDefault();

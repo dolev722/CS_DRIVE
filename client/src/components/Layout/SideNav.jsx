@@ -1,11 +1,17 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import NewButton from './NewButton';
 import './Layout.css';
 
 // sidenav - navigation links for main sections
 const SideNav = () => {
   return (
     <aside className="sidenav">
+      {/* New Button */}
+      <div className="sidenav-new-section">
+        <NewButton />
+      </div>
+
       <nav className="sidenav-menu">
         {/* my drive link */}
         <NavLink 
