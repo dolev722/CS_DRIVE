@@ -7,43 +7,71 @@ export const AuthProvider = ({ children }) => {
     const [linkedAccounts, setLinkedAccounts] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // Check for saved session on mount
+    // Check for saved session on mount and validate token
     useEffect(() => {
         const savedUser = localStorage.getItem('user');
         const savedToken = localStorage.getItem('token');
         const savedLinkedAccounts = localStorage.getItem('linkedAccounts');
         
-        if (savedUser && savedToken && savedUser !== "undefined") {
-            try {
-                const parsedUser = JSON.parse(savedUser);
-                
-                // Validate user has required fields
-                if (parsedUser.id && parsedUser.email) {
-                    parsedUser.token = savedToken;
-                    setUser(parsedUser);
-                    setToken(savedToken);
+        const validateAndRestoreSession = async () => {
+            if (savedUser && savedToken && savedUser !== "undefined") {
+                try {
+                    const parsedUser = JSON.parse(savedUser);
                     
-                    if (savedLinkedAccounts) {
-                        const accounts = JSON.parse(savedLinkedAccounts);
-                        const validAccounts = accounts.filter(acc => acc.id && acc.email && acc.token);
-                        setLinkedAccounts(validAccounts);
+                    // Validate user has required fields
+                    if (parsedUser.id && parsedUser.email) {
+                        // Validate token is still valid by making a test API call
+                        try {
+                            const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:3000'}/api/users/${parsedUser.id}`, {
+                                headers: {
+                                    'Authorization': `Bearer ${savedToken}`
+                                }
+                            });
+                            
+                            if (response.ok) {
+                                // Token is valid, restore session
+                                parsedUser.token = savedToken;
+                                setUser(parsedUser);
+                                setToken(savedToken);
+                                
+                                if (savedLinkedAccounts) {
+                                    const accounts = JSON.parse(savedLinkedAccounts);
+                                    const validAccounts = accounts.filter(acc => acc.id && acc.email && acc.token);
+                                    setLinkedAccounts(validAccounts);
+                                }
+                                console.log('✓ Restored valid session from localStorage');
+                            } else {
+                                // Token invalid (401), clear session
+                                console.log('✗ Token invalid, clearing session');
+                                localStorage.removeItem('user');
+                                localStorage.removeItem('token');
+                                localStorage.removeItem('linkedAccounts');
+                            }
+                        } catch (err) {
+                            // Network error or token validation failed, clear session
+                            console.log('✗ Token validation failed, clearing session');
+                            localStorage.removeItem('user');
+                            localStorage.removeItem('token');
+                            localStorage.removeItem('linkedAccounts');
+                        }
+                    } else {
+                        // Invalid user data, clear session
+                        localStorage.removeItem('user');
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('linkedAccounts');
                     }
-                    console.log('✓ Restored session from localStorage');
-                } else {
-                    // Invalid user data, clear session
+                } catch (err) {
+                    // Invalid saved data, clear session
                     localStorage.removeItem('user');
                     localStorage.removeItem('token');
                     localStorage.removeItem('linkedAccounts');
                 }
-            } catch (err) {
-                // Invalid saved data, clear session
-                localStorage.removeItem('user');
-                localStorage.removeItem('token');
-                localStorage.removeItem('linkedAccounts');
             }
-        }
+            
+            setLoading(false);
+        };
         
-        setLoading(false);
+        validateAndRestoreSession();
     }, []);
 
     const login = (userData, userToken) => {

@@ -4,9 +4,12 @@
 
 const jwt = require('jsonwebtoken');
 const UserService = require('../services/UserService');
+const crypto = require('crypto');
 
-// jwt secret from env or fallback for development
-const JWT_SECRET = process.env.JWT_SECRET || 'cs-drive-dev-secret';
+// Generate a new JWT secret on every server start to invalidate old tokens
+// This ensures users must re-login after container restarts
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(64).toString('hex');
+console.log('[JWT Auth] Generated new JWT secret - all previous sessions invalidated');
 
 // require Authorization: Bearer <token> header and verify JWT
 exports.requireJWT = (req, res, next) => {

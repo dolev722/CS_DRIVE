@@ -1,10 +1,17 @@
 // permission service - yuval
-// manages file sharing permissions (in-memory storage)
+// manages file sharing permissions (persistent storage)
 
 const { v4: uuidv4 } = require('uuid');
+const PersistenceService = require('./PersistenceService');
 
-// in-memory storage
-let permissions = [];
+// Load permissions from persistent storage on startup
+let permissions = PersistenceService.loadPermissions();
+console.log(`[PermissionService] Loaded ${permissions.length} permissions from persistent storage`);
+
+// Helper to save permissions after each modification
+const savePermissions = () => {
+    PersistenceService.savePermissions(permissions);
+};
 
 // get all permissions for a file
 const getPermissionsByFileId = (fileId) => {
@@ -35,6 +42,7 @@ const createPermission = ({ fileId, userId, permission }) => {
         permission // 'read' or 'write'
     };
     permissions.push(newPermission);
+    savePermissions(); // Persist to storage
     return newPermission;
 };
 
@@ -43,6 +51,7 @@ const updatePermission = (permissionId, { permission }) => {
     const perm = permissions.find(p => p.id === permissionId);
     if (!perm) return null;
     if (permission) perm.permission = permission;
+    savePermissions(); // Persist to storage
     return perm;
 };
 
@@ -51,6 +60,7 @@ const deletePermission = (permissionId) => {
     const index = permissions.findIndex(p => p.id === permissionId);
     if (index === -1) return false;
     permissions.splice(index, 1);
+    savePermissions(); // Persist to storage
     return true;
 };
 
@@ -58,6 +68,7 @@ const deletePermission = (permissionId) => {
 const deletePermissionsByFileId = (fileId) => {
     const before = permissions.length;
     permissions = permissions.filter(p => p.fileId !== fileId);
+    savePermissions(); // Persist to storage
     return before - permissions.length; // returns count of deleted
 };
 

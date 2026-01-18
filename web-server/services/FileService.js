@@ -1,8 +1,16 @@
 const tcpClient = require('./TCPClient');
 const { v4: uuidv4 } = require('uuid');
 const StorageNameMapper = require('./StorageNameMapper');
+const PersistenceService = require('./PersistenceService');
 
-let files = [];
+// Load files from persistent storage on startup
+let files = PersistenceService.loadFiles();
+console.log(`[FileService] Loaded ${files.length} files from persistent storage`);
+
+// Helper to save files after each modification
+const saveFiles = () => {
+    PersistenceService.saveFiles(files);
+};
 
 exports.getAllFiles = (parentId) => {
     // If no parentId argument or explicitly undefined/null from controller, return ALL files
@@ -113,6 +121,7 @@ exports.createFile = async (data) => {
         }
     }
     files.push(newFile);
+    saveFiles(); // Persist to storage
     console.log(`[FileService] Created file/folder: ${newFile.name} (id: ${newFile.id}, parentId: ${newFile.parentId})`);
     console.log(`[FileService] Total files in memory: ${files.length}`);
     console.log('[FileService] All files:', files.map(f => ({ id: f.id, name: f.name, parentId: f.parentId })));
@@ -160,6 +169,7 @@ exports.updateFile = async (id, data) => {
         file.parentId = data.parentId;
     }
 
+    saveFiles(); // Persist to storage
     return file;
 };
 
@@ -179,6 +189,7 @@ exports.deleteFile = async (id) => {
         }
     }
 
+    saveFiles(); // Persist to storage
     return true;
 };
 
@@ -229,6 +240,7 @@ exports.restoreFile = (id) => {
     
     file.deleted = false;
     delete file.deletedAt;
+    saveFiles(); // Persist to storage
     return true;
 };
 
@@ -258,6 +270,7 @@ exports.permanentlyDeleteFile = async (id) => {
 
     // Actually remove from array
     files.splice(index, 1);
+    saveFiles(); // Persist to storage
     return true;
 };
 
