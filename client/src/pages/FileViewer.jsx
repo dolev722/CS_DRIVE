@@ -1,19 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+// import the modal we made
+import Modal from '../components/Modal';
 
 const FileViewer = () => {
-    // get file id from the url params
     const { id } = useParams();
     const navigate = useNavigate();
     
-    // states for file data and loading
     const [theFile, setTheFile] = useState(null);
     const [loading, setLoading] = useState(true);
-    // state for the text inside the file so we can edit
     const [textBody, setTextBody] = useState('');
 
+    // state for showing the delete popup (SCRUM-126)
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
     useEffect(() => {
-        // function to fetch file data from server
         const loadFileData = async () => {
             try {
                 const token = localStorage.getItem('token');
@@ -25,7 +26,7 @@ const FileViewer = () => {
                 
                 const data = await res.json();
                 setTheFile(data);
-                setTextBody(data.content || ''); // put content in state for edit
+                setTextBody(data.content || ''); 
                 setLoading(false);
             } catch (err) {
                 console.log("error happened with fetch!", err);
@@ -36,7 +37,6 @@ const FileViewer = () => {
         loadFileData();
     }, [id]);
 
-    // save changes to text file - put request to server
     const handleSave = async () => {
         try {
             const token = localStorage.getItem('token');
@@ -59,11 +59,14 @@ const FileViewer = () => {
         }
     };
 
-    // delete file function
-    const deleteMe = async () => {
-        const check = window.confirm("Are you really sure to delete?");
-        if (!check) return;
+    // this only opens the modal now, no window.confirm!
+    const handleDeleteClick = () => {
+        setIsModalOpen(true);
+    };
 
+    // this is the real delete function for the modal
+    const confirmTheDelete = async () => {
+        setIsModalOpen(false); // close modal first
         try {
             const token = localStorage.getItem('token');
             const res = await fetch(`/api/files/${id}`, {
@@ -73,14 +76,13 @@ const FileViewer = () => {
 
             if (res.ok) {
                 alert("File deleted!");
-                navigate('/'); // go back home
+                navigate('/'); 
             }
         } catch (err) {
             alert("Problem with delete");
         }
     };
 
-    // download function - open in new tab
     const downloadMe = () => {
         const token = localStorage.getItem('token');
         window.open(`/api/files/${id}/download?token=${token}`, '_blank');
@@ -97,7 +99,6 @@ const FileViewer = () => {
             <h1 style={{ color: '#1a73e8' }}>{theFile.name}</h1>
 
             <div style={{ margin: '20px 0', border: '1px solid gray', padding: '10px' }}>
-                {/* if it image show img, if text show textarea for edit */}
                 {theFile.type === 'image' ? (
                     <img 
                         src={theFile.content} 
@@ -123,13 +124,25 @@ const FileViewer = () => {
                 <button onClick={downloadMe} style={{ padding: '10px' }}>
                     Download Now
                 </button>
+                {/* calling the modal trigger instead of deleteMe */}
                 <button 
-                    onClick={deleteMe} 
+                    onClick={handleDeleteClick} 
                     style={{ padding: '10px', backgroundColor: 'red', color: 'white', border: 'none' }}
                 >
                     Delete File
                 </button>
             </div>
+
+            {/* here is our reusable modal for SCRUM-126 */}
+            <Modal 
+                isOpen={isModalOpen}
+                title="Are you sure?"
+                onClose={() => setIsModalOpen(false)}
+                onConfirm={confirmTheDelete}
+                confirmText="Yes, Delete"
+            >
+                <p>Do you really want to delete <b>{theFile.name}</b>? you can't get it back later.</p>
+            </Modal>
         </div>
     );
 };
