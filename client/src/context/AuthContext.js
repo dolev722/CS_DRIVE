@@ -6,10 +6,12 @@ export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
+useEffect(() => {
         const savedUser = localStorage.getItem('user');
         const savedToken = localStorage.getItem('token');
-        if (savedUser && savedToken) {
+        
+        // we added a check that savedUser is not the string "undefined"
+        if (savedUser && savedUser !== "undefined" && savedToken) {
             setUser(JSON.parse(savedUser));
             setToken(savedToken);
         }
