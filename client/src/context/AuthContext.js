@@ -13,7 +13,7 @@ export const AuthProvider = ({ children }) => {
         const savedToken = localStorage.getItem('token');
         const savedLinkedAccounts = localStorage.getItem('linkedAccounts');
         
-        if (savedUser && savedToken) {
+        if (savedUser && savedToken && savedUser !== "undefined") {
             try {
                 const parsedUser = JSON.parse(savedUser);
                 
