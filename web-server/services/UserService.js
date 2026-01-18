@@ -1,9 +1,17 @@
 // user service - yuval
-// in-memory user storage
+// persistent user storage using JSON files
 
 const { v4: uuidv4 } = require('uuid');
+const PersistenceService = require('./PersistenceService');
 
-let users = [];
+// Load users from persistent storage on startup
+let users = PersistenceService.loadUsers();
+console.log(`[UserService] Loaded ${users.length} users from persistent storage`);
+
+// Helper to save users after each modification
+const saveUsers = () => {
+    PersistenceService.saveUsers(users);
+};
 
 // basic email format check
 const validateEmail = (email) => {
@@ -30,6 +38,7 @@ exports.createUser = (data) => {
         picture: data.picture || null
     };
     users.push(user);
+    saveUsers(); // Persist to storage
     return user;
 };
 
@@ -47,6 +56,7 @@ exports.updateUser = (id, data) => {
     if (data.email !== undefined) user.email = data.email.trim().toLowerCase();
     if (data.password !== undefined) user.password = data.password;
     
+    saveUsers(); // Persist to storage
     return user;
 };
 

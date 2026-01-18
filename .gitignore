@@ -8,6 +8,9 @@ test_compression_dir/
 src/compressed_files/
 compressed_files/
 
+# persistent data (Docker volume)
+data/
+
 # VS Code settings (personal)
 .vscode/
 
