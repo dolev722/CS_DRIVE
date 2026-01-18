@@ -188,12 +188,30 @@ exports.searchFiles = async (query) => {
         
         // remove the "200 Ok" header and extra newlines
         const cleanContent = rawResponse.replace("200 Ok", "").trim();        
-        if (!cleanContent) return [];
-        const matchedNames = cleanContent.split(/\s+/); 
-        return files.filter(file => matchedNames.includes(file.name));
+        
+        // Get matching file names from C++ backend
+        const matchedNames = cleanContent ? cleanContent.split(/\s+/) : [];
+        const matchedFiles = files.filter(file => 
+            matchedNames.includes(file.name) && !file.deleted
+        );
+        
+        // Also search folders locally (C++ backend only stores files)
+        const matchedFolders = files.filter(file => 
+            file.type === 'folder' && 
+            !file.deleted &&
+            file.name.toLowerCase().includes(query.toLowerCase())
+        );
+        
+        // Combine results and remove duplicates
+        const allMatches = [...matchedFiles, ...matchedFolders];
+        const uniqueMatches = Array.from(new Map(allMatches.map(f => [f.id, f])).values());
+        
+        return uniqueMatches;
     } catch (error) {
         console.error("Search failed:", error);
+        // Fallback: search all items locally (both files and folders)
         return files.filter(file => 
+            !file.deleted &&
             file.name.toLowerCase().includes(query.toLowerCase())
         );
     }

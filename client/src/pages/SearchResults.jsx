@@ -30,14 +30,23 @@ const SearchResults = () => {
             setErrorMessage("");
             
             try {
-                // get token from login storage
+                // get token and user from login storage
                 const myToken = localStorage.getItem('token');
+                const userStr = localStorage.getItem('user');
+                const user = userStr ? JSON.parse(userStr) : null;
+                
+                if (!user || !user.id) {
+                    setErrorMessage("Your login expired... go back to login page");
+                    setIsSearching(false);
+                    return;
+                }
                 
                 // wait for response from server
-                const response = await fetch(`/api/search?q=${clean}`, {
+                const response = await fetch(`/api/search/${encodeURIComponent(clean)}`, {
                     method: 'GET',
                     headers: {
-                        'Authorization': 'Bearer ' + myToken // yuval said we need this
+                        'Authorization': 'Bearer ' + myToken,
+                        'X-User-Id': user.id
                     }
                 });
                 
@@ -84,15 +93,24 @@ const SearchResults = () => {
             {/* the list of files found */}
             <div className="list-container">
                 {!isSearching && myResults.map((item) => {
+                    const getIcon = () => {
+                        if (item.type === 'folder') return '📁';
+                        if (item.type === 'image') return '📷';
+                        return '📝';
+                    };
+                    
                     return (
                         <div key={item.id} style={{ borderBottom: '1px solid #ddd', padding: '10px' }}>
                             <Link to={`/files/${item.id}`} style={{ textDecoration: 'none', display: 'flex' }}>
                                 <span style={{ marginRight: '15px', fontSize: '20px' }}>
-                                    {item.type === 'image' ? '📷' : '📝'}
+                                    {getIcon()}
                                 </span>
                                 <div>
                                     <div style={{ color: '#007bff', fontWeight: 'bold' }}>{item.name}</div>
-                                    <div style={{ fontSize: '11px', color: '#666' }}>Type: {item.type} | Size: {item.size}KB</div>
+                                    <div style={{ fontSize: '11px', color: '#666' }}>
+                                        Type: {item.type}
+                                        {item.type !== 'folder' && item.size && ` | Size: ${item.size}KB`}
+                                    </div>
                                 </div>
                             </Link>
                         </div>

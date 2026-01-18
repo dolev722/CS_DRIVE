@@ -66,9 +66,7 @@ const ContextMenu = ({ x, y, file, onRename, onDelete, onMove, onShare, onClose 
           <div 
             className="context-menu-item"
             onClick={() => {
-              // For now, just prompt for folder ID - in real app would show folder picker
-              const targetId = prompt('Enter target folder ID (or leave empty for root):');
-              onMove(targetId || null);
+              onMove();
             }}
           >
             <span className="icon">📁</span> Move

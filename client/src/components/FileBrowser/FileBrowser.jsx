@@ -6,6 +6,7 @@ import Breadcrumbs from './Breadcrumbs';
 import ContextMenu from './ContextMenu';
 import SharedFileContextMenu from './SharedFileContextMenu';
 import ShareDialog from './ShareDialog';
+import MoveDialog from './MoveDialog';
 import NewItemContextMenu from './NewItemContextMenu';
 import './FileBrowser.css';
 
@@ -20,6 +21,7 @@ const FileBrowser = ({ folderId = null }) => {
   const [newItemContextMenu, setNewItemContextMenu] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [showShareDialog, setShowShareDialog] = useState(false);
+  const [showMoveDialog, setShowMoveDialog] = useState(false);
   const [breadcrumbPath, setBreadcrumbPath] = useState([]);
   const [notification, setNotification] = useState(null);
 
@@ -214,6 +216,14 @@ const FileBrowser = ({ folderId = null }) => {
   };
 
   const handleMove = async (targetFolderId) => {
+    if (targetFolderId === undefined) {
+      // Just open the dialog
+      setShowMoveDialog(true);
+      closeContextMenu();
+      return;
+    }
+
+    // Actually perform the move
     try {
       const response = await fetch(`http://localhost:3000/api/files/${selectedFile.id}`, {
         method: 'PATCH',
@@ -230,7 +240,7 @@ const FileBrowser = ({ folderId = null }) => {
       }
 
       await fetchFiles();
-      closeContextMenu();
+      setShowMoveDialog(false);
     } catch (err) {
       alert(`Error: ${err.message}`);
     }
@@ -419,6 +429,15 @@ const FileBrowser = ({ folderId = null }) => {
         <ShareDialog
           file={selectedFile}
           onClose={() => setShowShareDialog(false)}
+        />
+      )}
+
+      {/* Move Dialog */}
+      {showMoveDialog && selectedFile && (
+        <MoveDialog
+          file={selectedFile}
+          onClose={() => setShowMoveDialog(false)}
+          onMove={handleMove}
         />
       )}
 

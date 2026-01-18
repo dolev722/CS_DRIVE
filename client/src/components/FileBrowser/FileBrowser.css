@@ -67,8 +67,10 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 16px;
+  row-gap: 16px;
   flex: 1;
   overflow-y: auto;
+  align-content: start;
 }
 
 /* File Item */
@@ -76,15 +78,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   padding: 16px;
   border: 1px solid var(--border-color, #dadce0);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
   background: var(--surface-color, white);
-  height: fit-content;
   min-height: 140px;
   max-height: 160px;
+  height: auto;
+  box-sizing: border-box;
 }
 
 .file-item:hover {
@@ -552,4 +556,108 @@
   display: flex;
   gap: 8px;
   justify-content: center;
+}
+
+/* Move Dialog Specific Styles */
+.move-dialog {
+  max-width: 500px;
+}
+
+.folder-tree {
+  border: 1px solid var(--border-color, #dadce0);
+  border-radius: 4px;
+  max-height: 400px;
+  overflow-y: auto;
+  background: var(--surface-color, white);
+}
+
+.folder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+  user-select: none;
+}
+
+.folder-row:hover:not(.disabled) {
+  background: var(--hover-bg, #f1f3f4);
+}
+
+.folder-row.selected {
+  background: #e8f0fe;
+  color: var(--primary-color, #1a73e8);
+  font-weight: 500;
+}
+
+.folder-row.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.folder-row.disabled:hover {
+  background: transparent;
+}
+
+.folder-toggle {
+  width: 16px;
+  font-size: 10px;
+  color: var(--text-secondary, #5f6368);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.folder-spacer {
+  width: 16px;
+  display: inline-block;
+}
+
+.folder-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.folder-name {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-primary, #202124);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-row.selected .folder-name {
+  color: var(--primary-color, #1a73e8);
+}
+
+.current-location {
+  font-size: 12px;
+  color: var(--text-secondary, #5f6368);
+  font-weight: normal;
+  font-style: italic;
+}
+
+.disabled-reason {
+  font-size: 12px;
+  color: var(--text-tertiary, #9aa0a6);
+  font-weight: normal;
+  font-style: italic;
+}
+
+/* Dark mode for move dialog */
+[data-theme="dark"] .folder-row.selected {
+  background: #1a3a52;
+  color: #aecbfa;
+}
+
+[data-theme="dark"] .folder-row.selected .folder-name {
+  color: #aecbfa;
+}
+
+[data-theme="dark"] .folder-tree {
+  background: #303134;
+  border-color: #5f6368;
 }
