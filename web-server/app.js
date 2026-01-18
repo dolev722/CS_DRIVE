@@ -4,6 +4,9 @@ const path = require('path');
 const app = express();
 const FileController = require('./controllers/FileController');
 
+// Load JWT auth module at startup to generate new secret
+require('./middleware/jwtAuth');
+
 // enable CORS for React development server
 app.use(cors());
 
