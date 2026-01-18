@@ -16,13 +16,27 @@ exports.sendCommand = (command, retries = 5) => {
 
         client.on('connect', () => {
             client.write(command.trim() + '\n');
+            // signal we're done writing (but keep reading)
+            // this tells C++ server we've sent all data
+            client.end();
         });
 
         client.on('data', (data) => {
-            response += data.toString();
-            if (response.includes('\n')) {
+            response += data.toString('utf8');
+            // c++ server sends newline to signal end of response
+            // but we need to collect all data chunks first
+        });
+
+        client.on('end', () => {
+            if (!settled) {
                 settled = true;
-                client.end();
+                resolve(response.trim());
+            }
+        });
+        
+        client.on('close', () => {
+            if (!settled) {
+                settled = true;
                 resolve(response.trim());
             }
         });
@@ -41,8 +55,10 @@ exports.sendCommand = (command, retries = 5) => {
         });
 
         client.setTimeout(3000, () => {
-            client.destroy();
-            reject(new Error('C++ Server Timeout'));
+            if (!settled) {
+                client.destroy();
+                reject(new Error('C++ Server Timeout'));
+            }
         });
     });
 };

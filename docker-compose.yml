@@ -1,29 +1,21 @@
 services:
-  # C++ Backend - this handles all the heavy file compression
   cs_drive_server:
     build:
       context: .
-      dockerfile: Dockerfile # using the main Dockerfile in root
+      dockerfile: Dockerfile
     command: ["./build/server", "8080"]
     ports:
       - "8080:8080"
     volumes:
-      # map local folder so files don't disappear when container stops
       - ./compressed_files:/app/compressed_files
-
-  # Node.js + React web server
   web_server:
     build:
       context: .
-      dockerfile: web-server/Dockerfile # this is the specific dockerfile for node
+      dockerfile: web-server/Dockerfile
     environment:
-      # CRITICAL: node needs to know where the cpp server is
-      # inside docker, we use the service name 'cs_drive_server' as host
       - CPP_HOST=cs_drive_server
       - CPP_PORT=8080
-      - NODE_ENV=development # change to production later if needed
     ports:
       - "3000:3000"
     depends_on:
-      # don't start node until cpp server is up, or it will crash on connection
       - cs_drive_server

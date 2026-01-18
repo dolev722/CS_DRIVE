@@ -1,7 +1,7 @@
-build/
-.git/
-.vscode/
-*.swp
-*.swo
-node_modules/
-web-server/node_modules/
+**/node_modules
+**/build
+**/.git
+**/.DS_Store
+**/npm-debug.log
+**/.env
+**/coverage

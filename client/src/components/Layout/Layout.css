@@ -1,0 +1,319 @@
+/* layout styling - google drive inspired design */
+
+/* css variables for theming */
+:root {
+  /* light theme colors */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --bg-hover: #e8eaed;
+  --text-primary: #202124;
+  --text-secondary: #5f6368;
+  --border-color: #dadce0;
+  --shadow: rgba(0, 0, 0, 0.1);
+  --accent: #1a73e8;
+  --accent-hover: #1765cc;
+}
+
+[data-theme="dark"] {
+  /* dark theme colors */
+  --bg-primary: #202124;
+  --bg-secondary: #292a2d;
+  --bg-hover: #35363a;
+  --text-primary: #e8eaed;
+  --text-secondary: #9aa0a6;
+  --border-color: #5f6368;
+  --shadow: rgba(0, 0, 0, 0.3);
+  --accent: #8ab4f8;
+  --accent-hover: #aecbfa;
+}
+
+/* reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Roboto', 'Arial', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* main app container */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* topnav styles */
+.topnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background-color: var(--bg-primary);
+  border-bottom: 1px solid var(--border-color);
+  height: 64px;
+  gap: 16px;
+}
+
+.topnav-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text-primary);
+  min-width: 150px;
+}
+
+.logo-icon {
+  font-size: 28px;
+}
+
+.topnav-search {
+  flex: 1;
+  max-width: 720px;
+  display: flex;
+  align-items: center;
+  background-color: var(--bg-secondary);
+  border-radius: 8px;
+  padding: 0 12px;
+  transition: background-color 0.2s;
+}
+
+.topnav-search:focus-within {
+  background-color: var(--bg-hover);
+  box-shadow: 0 1px 6px var(--shadow);
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 12px 8px;
+  font-size: 16px;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.search-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+  padding: 4px 8px;
+  opacity: 0.7;
+}
+
+.search-button:hover {
+  opacity: 1;
+}
+
+.topnav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 24px;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.icon-button:hover {
+  background-color: var(--bg-hover);
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 24px;
+  background-color: var(--bg-secondary);
+}
+
+.profile-image {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-placeholder {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+}
+
+.profile-name {
+  font-size: 14px;
+  color: var(--text-primary);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logout-button {
+  background-color: var(--accent);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.logout-button:hover {
+  background-color: var(--accent-hover);
+}
+
+/* main container - sidebar + content */
+.main-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* sidenav styles */
+.sidenav {
+  width: 256px;
+  background-color: var(--bg-primary);
+  border-right: 1px solid var(--border-color);
+  padding: 8px 0;
+  overflow-y: auto;
+}
+
+.sidenav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidenav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 14px;
+  border-radius: 0 24px 24px 0;
+  margin-right: 8px;
+  transition: background-color 0.2s;
+}
+
+.sidenav-link:hover {
+  background-color: var(--bg-hover);
+}
+
+.sidenav-link.active {
+  background-color: var(--bg-secondary);
+  font-weight: 500;
+}
+
+.nav-icon {
+  font-size: 20px;
+}
+
+.nav-text {
+  flex: 1;
+}
+
+/* content area */
+.content-area {
+  flex: 1;
+  background-color: var(--bg-primary);
+  overflow: hidden;
+  padding: 20px;
+}
+
+/* page container styles */
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-container h1 {
+  font-size: 32px;
+  font-weight: 400;
+  margin-bottom: 16px;
+  color: var(--text-primary);
+}
+
+.page-container p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+/* responsive design */
+@media (max-width: 768px) {
+  .sidenav {
+    width: 72px;
+  }
+  
+  .nav-text {
+    display: none;
+  }
+  
+  .sidenav-link {
+    justify-content: center;
+  }
+  
+  .profile-name {
+    display: none;
+  }
+  
+  .topnav-logo .logo-text {
+    display: none;
+  }
+  
+  .topnav-search {
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidenav {
+    display: none;
+  }
+  
+  .topnav {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  
+  .topnav-search {
+    order: 3;
+    width: 100%;
+  }
+}
