@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const ContextMenu = ({ x, y, file, onRename, onDelete, onMove, onShare, onClose }) => {
+  const navigate = useNavigate();
   const [isRenaming, setIsRenaming] = useState(false);
   const [newName, setNewName] = useState(file.name);
+  
+  // Check if file is editable text file
+  const fileExtension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+  const textExtensions = ['txt', 'md', 'json', 'js', 'jsx', 'html', 'css', 'xml', 'csv', 'log', 'conf', 'ini'];
+  const isTextFile = file.type === 'file' && textExtensions.includes(fileExtension);
 
   const handleRenameSubmit = () => {
     if (newName.trim() && newName !== file.name) {
@@ -45,6 +52,17 @@ const ContextMenu = ({ x, y, file, onRename, onDelete, onMove, onShare, onClose 
           >
             <span className="icon">✏️</span> Rename
           </div>
+          {isTextFile && (
+            <div 
+              className="context-menu-item"
+              onClick={() => {
+                navigate(`/files/${file.id}?edit=true`);
+                onClose();
+              }}
+            >
+              <span className="icon">📝</span> Edit
+            </div>
+          )}
           <div 
             className="context-menu-item"
             onClick={() => {

@@ -4,10 +4,9 @@ import { useAuth } from '../../context/AuthContext';
 import FileItem from './FileItem';
 import Breadcrumbs from './Breadcrumbs';
 import ContextMenu from './ContextMenu';
+import SharedFileContextMenu from './SharedFileContextMenu';
 import ShareDialog from './ShareDialog';
-import NewFolderDialog from './NewFolderDialog';
-import UploadDialog from './UploadDialog';
-import ConfirmDialog from '../ConfirmDialog/ConfirmDialog';
+import NewItemContextMenu from './NewItemContextMenu';
 import './FileBrowser.css';
 
 const FileBrowser = ({ folderId = null }) => {
@@ -18,10 +17,9 @@ const FileBrowser = ({ folderId = null }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [contextMenu, setContextMenu] = useState(null);
+  const [newItemContextMenu, setNewItemContextMenu] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [showShareDialog, setShowShareDialog] = useState(false);
-  const [showNewFolderDialog, setShowNewFolderDialog] = useState(false);
-  const [showUploadDialog, setShowUploadDialog] = useState(false);
   const [breadcrumbPath, setBreadcrumbPath] = useState([]);
   const [notification, setNotification] = useState(null);
 
@@ -35,41 +33,43 @@ const FileBrowser = ({ folderId = null }) => {
       setLoading(true);
       setError(null);
       
-      // Always fetch all files from the server
-      const response = await fetch('http://localhost:3000/api/files', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'X-User-Id': user.id
-        }
-      });
+      // Fetch both owned files AND shared files
+      const [ownedResponse, sharedResponse] = await Promise.all([
+        fetch('http://localhost:3000/api/files', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'X-User-Id': user.id
+          }
+        }),
+        fetch('http://localhost:3000/api/files/shared', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'X-User-Id': user.id
+          }
+        })
+      ]);
 
-      if (!response.ok) {
+      if (!ownedResponse.ok || !sharedResponse.ok) {
         throw new Error('Failed to fetch files');
       }
 
-      const allFiles = await response.json();
-      console.log('All files from server:', allFiles);
-      console.log('Current folderId for filtering:', folderId);
+      const ownedFiles = await ownedResponse.json();
+      const sharedFiles = await sharedResponse.json();
       
-      let data;
+      // Combine owned and shared files
+      const allFiles = [...ownedFiles, ...sharedFiles];
+      
       if (folderId) {
         // Filter to show only children of current folder
-        data = allFiles.filter(f => {
-          console.log(`Comparing file ${f.name}: parentId="${f.parentId}" with folderId="${folderId}"`);
-          return f.parentId === folderId;
-        });
-        console.log('Filtered files for folder:', data);
-        
-        // Build breadcrumb path
+        const data = allFiles.filter(f => f.parentId === folderId);
+        setFiles(Array.isArray(data) ? data : []);
         await buildBreadcrumbPath(folderId, allFiles);
       } else {
         // Show only root files (parentId is null or undefined)
-        data = allFiles.filter(f => f.parentId === null || f.parentId === undefined);
-        console.log('Root files:', data);
+        const data = allFiles.filter(f => f.parentId === null || f.parentId === undefined);
+        setFiles(Array.isArray(data) ? data : []);
         setBreadcrumbPath([]);
       }
-
-      setFiles(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Fetch files error:', err);
       setError(err.message);
@@ -98,18 +98,70 @@ const FileBrowser = ({ folderId = null }) => {
     }
   };
 
-  const handleContextMenu = (e, file) => {
+  const handleContextMenu = async (e, file) => {
     e.preventDefault();
+    // Close new item context menu if open
+    setNewItemContextMenu(null);
+    
+    // Check if user owns the file
+    const isOwner = file.ownerId === user.id;
+    
+    // If not owner, check for permissions
+    // First check if file already has userPermission (from /api/files/shared)
+    let userPermission = file.userPermission || null;
+    
+    // If no permission info yet, fetch it
+    if (!isOwner && !userPermission) {
+      try {
+        const permRes = await fetch(`http://localhost:3000/api/files/${file.id}/permissions`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'X-User-Id': user.id
+          }
+        });
+        
+        if (permRes.ok) {
+          const perms = await permRes.json();
+          const userPerm = perms.find(p => p.userId === user.id);
+          if (userPerm) {
+            userPermission = userPerm.permission; // 'read' or 'write'
+          }
+        }
+      } catch (err) {
+        console.log("Could not fetch permissions", err);
+      }
+    }
+    
     setContextMenu({
       x: e.clientX,
       y: e.clientY,
-      file
+      file,
+      isOwner,
+      userPermission
     });
     setSelectedFile(file);
   };
 
+  const handleEmptySpaceContextMenu = (e) => {
+    // Only show if not clicking on a file
+    if (e.target.closest('.file-item')) {
+      return;
+    }
+    e.preventDefault();
+    // Close file context menu if open
+    setContextMenu(null);
+    setNewItemContextMenu({
+      x: e.clientX,
+      y: e.clientY,
+    });
+  };
+
   const closeContextMenu = () => {
     setContextMenu(null);
+  };
+
+  const closeNewItemContextMenu = () => {
+    setNewItemContextMenu(null);
   };
 
   const handleRename = async (newName) => {
@@ -278,14 +330,17 @@ const FileBrowser = ({ folderId = null }) => {
     }
   };
 
-  // Close context menu when clicking outside
+  // Close context menus when clicking outside
   useEffect(() => {
-    const handleClick = () => closeContextMenu();
-    if (contextMenu) {
+    const handleClick = () => {
+      closeContextMenu();
+      closeNewItemContextMenu();
+    };
+    if (contextMenu || newItemContextMenu) {
       document.addEventListener('click', handleClick);
       return () => document.removeEventListener('click', handleClick);
     }
-  }, [contextMenu]);
+  }, [contextMenu, newItemContextMenu]);
 
   if (loading) {
     return <div className="file-browser-loading">Loading files...</div>;
@@ -297,22 +352,6 @@ const FileBrowser = ({ folderId = null }) => {
 
   return (
     <div className="file-browser">
-      {/* Toolbar */}
-      <div className="file-browser-toolbar">
-        <button 
-          className="btn btn-primary"
-          onClick={() => setShowNewFolderDialog(true)}
-        >
-          <span className="icon">📁</span> New Folder
-        </button>
-        <button 
-          className="btn btn-primary"
-          onClick={() => setShowUploadDialog(true)}
-        >
-          <span className="icon">📤</span> Upload File
-        </button>
-      </div>
-
       {/* Breadcrumbs */}
       <Breadcrumbs 
         path={breadcrumbPath}
@@ -320,7 +359,10 @@ const FileBrowser = ({ folderId = null }) => {
       />
 
       {/* Files Grid */}
-      <div className="files-grid">
+      <div 
+        className="files-grid"
+        onContextMenu={handleEmptySpaceContextMenu}
+      >
         {files.length === 0 ? (
           <div className="empty-state">
             <p>No files or folders yet</p>
@@ -338,8 +380,8 @@ const FileBrowser = ({ folderId = null }) => {
         )}
       </div>
 
-      {/* Context Menu */}
-      {contextMenu && (
+      {/* File Context Menu - Show SharedFileContextMenu for files user doesn't own */}
+      {contextMenu && contextMenu.isOwner && (
         <ContextMenu
           x={contextMenu.x}
           y={contextMenu.y}
@@ -351,28 +393,32 @@ const FileBrowser = ({ folderId = null }) => {
           onClose={closeContextMenu}
         />
       )}
+      
+      {/* Shared File Context Menu - Only for files with write permission */}
+      {contextMenu && !contextMenu.isOwner && contextMenu.userPermission === 'write' && (
+        <SharedFileContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          file={contextMenu.file}
+          onRename={handleRename}
+          onClose={closeContextMenu}
+        />
+      )}
+
+      {/* New Item Context Menu */}
+      {newItemContextMenu && (
+        <NewItemContextMenu
+          x={newItemContextMenu.x}
+          y={newItemContextMenu.y}
+          onClose={closeNewItemContextMenu}
+        />
+      )}
 
       {/* Share Dialog */}
       {showShareDialog && (
         <ShareDialog
           file={selectedFile}
           onClose={() => setShowShareDialog(false)}
-        />
-      )}
-
-      {/* New Folder Dialog */}
-      {showNewFolderDialog && (
-        <NewFolderDialog
-          onSubmit={handleCreateFolder}
-          onClose={() => setShowNewFolderDialog(false)}
-        />
-      )}
-
-      {/* Upload Dialog */}
-      {showUploadDialog && (
-        <UploadDialog
-          onSubmit={handleUploadFile}
-          onClose={() => setShowUploadDialog(false)}
         />
       )}
 

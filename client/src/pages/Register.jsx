@@ -67,10 +67,7 @@ const Register = () => {
       newErrors.name = 'Display name is required';
     }
 
-    // Image validation
-    if (!formData.picture) {
-      newErrors.picture = 'Profile image is required';
-    }
+    // Profile picture is now optional - no validation needed
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -253,7 +250,7 @@ const Register = () => {
 
           {/* Profile Image Field */}
           <div className="form-group">
-            <label htmlFor="picture">Profile Image</label>
+            <label htmlFor="picture">Profile Image (Optional)</label>
             <input
               type="file"
               id="picture"
@@ -261,7 +258,6 @@ const Register = () => {
               onChange={handleImageChange}
               accept="image/*"
               className={errors.picture ? 'error' : ''}
-              required
             />
             {errors.picture && (
               <span className="error-text">{errors.picture}</span>

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 
 const FileViewer = () => {
-    // get file id from the url params
     const { id } = useParams();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     
     // states for file data and loading
     const [theFile, setTheFile] = useState(null);
@@ -12,7 +12,8 @@ const FileViewer = () => {
     // state for the text inside the file so we can edit
     const [textBody, setTextBody] = useState('');
     const [userPermission, setUserPermission] = useState(null); // 'owner', 'write', 'read', or null
-    const [isEditing, setIsEditing] = useState(false);
+    const [isEditing, setIsEditing] = useState(searchParams.get('edit') === 'true');
+    const [notification, setNotification] = useState(null);
 
     useEffect(() => {
         // function to fetch file data from server
@@ -72,7 +73,8 @@ const FileViewer = () => {
     const handleSave = async () => {
         // Only allow save if user has write or owner permission
         if (userPermission !== 'write' && userPermission !== 'owner') {
-            alert("You don't have permission to edit this file");
+            setNotification("You don't have permission to edit this file");
+            setTimeout(() => setNotification(null), 3000);
             return;
         }
         
@@ -92,13 +94,18 @@ const FileViewer = () => {
             });
 
             if (res.ok) {
-                alert("Saved success!");
+                setNotification("Changes saved successfully");
+                setTimeout(() => setNotification(null), 3000);
                 setIsEditing(false);
+                // Update the file object with new content
+                setTheFile(prev => ({ ...prev, content: textBody }));
             } else {
-                alert("Save failed on server...");
+                setNotification("Failed to save file");
+                setTimeout(() => setNotification(null), 3000);
             }
         } catch (e) {
-            alert("Error in saving process");
+            setNotification("Error saving file");
+            setTimeout(() => setNotification(null), 3000);
         }
     };
 
@@ -121,11 +128,13 @@ const FileViewer = () => {
             });
 
             if (res.ok) {
-                alert("File deleted!");
+                setNotification("File moved to trash");
+                setTimeout(() => setNotification(null), 3000);
                 navigate('/'); // go back home
             }
         } catch (err) {
-            alert("Problem with delete");
+            setNotification("Error deleting file");
+            setTimeout(() => setNotification(null), 3000);
         }
     };
 
@@ -161,7 +170,7 @@ const FileViewer = () => {
     
     // Check if user can edit (owner or write permission)
     const canEdit = userPermission === 'owner' || userPermission === 'write';
-    const canDelete = userPermission === 'owner';
+    const canDelete = userPermission === 'owner'; // Only owners can delete
 
     return (
         <div className="page-container" style={{ padding: '20px' }}>
@@ -181,17 +190,25 @@ const FileViewer = () => {
                 {/* Show image for image files */}
                 {isImage ? (
                     <div style={{
-                        maxWidth: '850px',
-                        margin: '0 auto',
-                        backgroundColor: 'white',
-                        boxShadow: '0 0 5px rgba(0,0,0,0.1)',
-                        padding: '20px',
-                        textAlign: 'center'
+                        width: '100%',
+                        maxHeight: '50vh',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        backgroundColor: '#f5f5f5',
+                        overflow: 'hidden'
                     }}>
                         <img 
                             src={theFile.content} 
                             alt="file" 
-                            style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }} 
+                            style={{ 
+                                maxWidth: '90%',
+                                maxHeight: '50vh',
+                                width: 'auto', 
+                                height: 'auto', 
+                                objectFit: 'contain',
+                                display: 'block'
+                            }} 
                         />
                     </div>
                 ) : isTextFile ? (
@@ -249,7 +266,9 @@ const FileViewer = () => {
                                 </div>
                             </>
                         )}
-                        {canEdit && !isEditing && (
+                        
+                        {/* Show Edit button for BOTH owner and write permission users, but ONLY if not already editing */}
+                        {!isEditing && isTextFile && (userPermission === 'owner' || userPermission === 'write') && (
                             <div style={{ textAlign: 'center', marginTop: '20px' }}>
                                 <button 
                                     onClick={() => setIsEditing(true)} 
@@ -282,6 +301,13 @@ const FileViewer = () => {
                     </button>
                 )}
             </div>
+
+            {/* Notification Banner */}
+            {notification && (
+                <div className="notification-banner">
+                    {notification}
+                </div>
+            )}
         </div>
     );
 };
