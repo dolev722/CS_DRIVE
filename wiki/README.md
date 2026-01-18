@@ -19,10 +19,47 @@ docker-compose up --build
 ```
 
 **What's New in Assignment 4:**
-- React frontend with routing
-- JWT authentication
-- User interface for file management
-- Google Drive-inspired UI
+- **Full-Stack React Application**
+  - Complete Single Page Application with React Router
+  - Google Drive-inspired responsive UI
+  - Dark/Light theme toggle
+  - Protected routes and authentication flow
+  
+- **User Management**
+  - User registration with email validation
+  - JWT-based authentication
+  - Profile pictures with drag-and-drop upload
+  - Account switching (multiple accounts in one browser)
+  - Persistent sessions with token validation
+  
+- **File Management**
+  - Upload files with drag-and-drop
+  - Upload entire folders (preserves folder structure)
+  - Create and navigate folder hierarchies
+  - Move files/folders with Google Drive-style folder picker
+  - Rename files and folders
+  - Delete with trash/restore system
+  - Download files
+  - File viewer for text files and images
+  
+- **Search & Organization**
+  - Search across files AND folders (both name and content)
+  - Breadcrumb navigation
+  - Grid view with file icons
+  - Context menus for all actions
+  
+- **Sharing & Permissions**
+  - Share files with other users
+  - Read/Write permission levels
+  - View shared files page
+  - Manage permissions per file
+  
+- **Data Persistence**
+  - All data survives container restarts
+  - User accounts stored in JSON
+  - File metadata persisted
+  - Permissions preserved
+  - JWT secret rotation forces re-login on restart
 
 ## Assignment 3 - Quick Start
 
@@ -82,6 +119,7 @@ The REST API provides:
 - File and folder management with metadata
 - Permission-based file sharing
 - Search across file names and content (via C++ server)
+- **Persistent storage** - User accounts, files, and permissions stored in JSON files
 - Serves the React frontend from `/client/build`
 - CORS support for development
 
@@ -93,6 +131,19 @@ The React app provides:
 - Search functionality
 - Permission sharing UI
 - Responsive, Google Drive-inspired design
+
+## Data Persistence
+
+All application data persists across container restarts using Docker volumes:
+
+- **User accounts** - Stored in `data/users.json` (credentials, profile pictures)
+- **Files & folders** - Metadata stored in `data/files.json`, content in `compressed_files/`
+- **Permissions** - Sharing data stored in `data/permissions.json`
+
+**Session Management:**
+- JWT tokens are invalidated on server restart (new secret generated)
+- Users must log in again after restart, but all their data is preserved
+- This ensures security while maintaining data persistence
 
 ## Running it
 
