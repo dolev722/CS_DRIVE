@@ -2,16 +2,8 @@
 
 ## Assignment 4 - Quick Start (Docker Compose)
 
-**Note:** For Assignment 4, you need to build the React app first.
-
+**Run the application:**
 ```bash
-# 1. Build React frontend
-cd client
-npm install
-npm run build
-
-# 2. Start both C++ server and Node.js web server
-cd ..
 docker-compose up --build
 ```
 
@@ -19,6 +11,26 @@ This starts:
 - C++ TCP Server on `localhost:8080`
 - Node.js Web Server on `localhost:3000` (serves React app + API)
 - React App accessible at `http://localhost:3000`
+
+**Using the application:**
+1. Open browser to `http://localhost:3000`
+2. Register a new account
+3. Login
+4. Use the file browser interface
+
+**Data persistence:**
+- User accounts, files, and permissions stored in `./data/` and `./compressed_files/`
+- Data survives container restarts
+- Sessions expire on restart (need to login again)
+
+**Stopping:**
+```bash
+# Stop containers
+docker-compose down
+
+# Stop and remove volumes (deletes all data)
+docker-compose down -v
+```
 
 ---
 

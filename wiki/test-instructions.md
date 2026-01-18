@@ -1,5 +1,23 @@
 # Test Instructions
 
+## Assignment 4 - Testing with Data Persistence
+
+**Note:** Assignment 4 includes data persistence. There's no testing for the UI/UX components, all tests done were manual.
+
+To start fresh for testing:
+```bash
+# Stop containers and remove volumes
+docker-compose down -v
+
+# Remove local data
+rm -rf data/ compressed_files/
+
+# Start fresh
+docker-compose up --build
+```
+
+---
+
 ## Assignment 3 - Quick Test
 
 ```bash
