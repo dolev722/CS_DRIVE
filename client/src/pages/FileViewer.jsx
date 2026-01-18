@@ -1,63 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+// import the modal we made
+import Modal from '../components/Modal';
 
 const FileViewer = () => {
-    // get file id from the url params
     const { id } = useParams();
     const navigate = useNavigate();
     
-    // states for file data and loading
     const [theFile, setTheFile] = useState(null);
     const [loading, setLoading] = useState(true);
-    // state for the text inside the file so we can edit
     const [textBody, setTextBody] = useState('');
-    const [userPermission, setUserPermission] = useState(null); // 'owner', 'write', 'read', or null
-    const [isEditing, setIsEditing] = useState(false);
+
+    // state for showing the delete popup (SCRUM-126)
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     useEffect(() => {
-        // function to fetch file data from server
         const loadFileData = async () => {
             try {
                 const token = localStorage.getItem('token');
-                const userStr = localStorage.getItem('user');
-                const user = userStr ? JSON.parse(userStr) : null;
-                
-                const res = await fetch(`http://localhost:3000/api/files/${id}`, {
+                const res = await fetch(`/api/files/${id}`, {
                     headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'X-User-Id': user?.id || ''
+                        'Authorization': 'Bearer ' + token
                     }
                 });
                 
                 const data = await res.json();
                 setTheFile(data);
-                setTextBody(data.content || ''); // put content in state for edit
-                
-                // Determine user's permission level
-                if (data.ownerId === user?.id) {
-                    setUserPermission('owner');
-                } else {
-                    // Check if user has permissions
-                    try {
-                        const permRes = await fetch(`http://localhost:3000/api/files/${id}/permissions`, {
-                            headers: {
-                                'Authorization': `Bearer ${token}`,
-                                'X-User-Id': user?.id || ''
-                            }
-                        });
-                        
-                        if (permRes.ok) {
-                            const perms = await permRes.json();
-                            const userPerm = perms.find(p => p.userId === user?.id);
-                            if (userPerm) {
-                                setUserPermission(userPerm.permission); // 'read' or 'write'
-                            }
-                        }
-                    } catch (permErr) {
-                        console.log("Could not fetch permissions", permErr);
-                    }
-                }
-                
+                setTextBody(data.content || ''); 
                 setLoading(false);
             } catch (err) {
                 console.log("error happened with fetch!", err);
@@ -68,32 +37,20 @@ const FileViewer = () => {
         loadFileData();
     }, [id]);
 
-    // save changes to text file - put request to server
     const handleSave = async () => {
-        // Only allow save if user has write or owner permission
-        if (userPermission !== 'write' && userPermission !== 'owner') {
-            alert("You don't have permission to edit this file");
-            return;
-        }
-        
         try {
             const token = localStorage.getItem('token');
-            const userStr = localStorage.getItem('user');
-            const user = userStr ? JSON.parse(userStr) : null;
-            
-            const res = await fetch(`http://localhost:3000/api/files/${id}`, {
-                method: 'PATCH',
+            const res = await fetch(`/api/files/${id}`, {
+                method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`,
-                    'X-User-Id': user?.id || ''
+                    'Authorization': 'Bearer ' + token
                 },
                 body: JSON.stringify({ content: textBody })
             });
 
             if (res.ok) {
                 alert("Saved success!");
-                setIsEditing(false);
             } else {
                 alert("Save failed on server...");
             }
@@ -102,66 +59,37 @@ const FileViewer = () => {
         }
     };
 
-    // delete file function
-    const deleteMe = async () => {
-        const check = window.confirm("Are you really sure to delete?");
-        if (!check) return;
+    // this only opens the modal now, no window.confirm!
+    const handleDeleteClick = () => {
+        setIsModalOpen(true);
+    };
 
+    // this is the real delete function for the modal
+    const confirmTheDelete = async () => {
+        setIsModalOpen(false); // close modal first
         try {
             const token = localStorage.getItem('token');
-            const userStr = localStorage.getItem('user');
-            const user = userStr ? JSON.parse(userStr) : null;
-            
-            const res = await fetch(`http://localhost:3000/api/files/${id}`, {
+            const res = await fetch(`/api/files/${id}`, {
                 method: 'DELETE',
-                headers: { 
-                    'Authorization': `Bearer ${token}`,
-                    'X-User-Id': user?.id || ''
-                }
+                headers: { 'Authorization': 'Bearer ' + token }
             });
 
             if (res.ok) {
                 alert("File deleted!");
-                navigate('/'); // go back home
+                navigate('/'); 
             }
         } catch (err) {
             alert("Problem with delete");
         }
     };
 
-    // download function - open in new tab
     const downloadMe = () => {
-        // Create a blob and download directly from content
-        if (theFile && theFile.content) {
-            const blob = new Blob([theFile.content], { type: 'text/plain' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = theFile.name;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
+        const token = localStorage.getItem('token');
+        window.open(`/api/files/${id}/download?token=${token}`, '_blank');
     };
 
     if (loading) return <div className="page-container"><p>Wait, loading...</p></div>;
     if (!theFile) return <div className="page-container"><p>File not found!</p></div>;
-
-    // Detect file type based on extension
-    const fileName = theFile.name || '';
-    const fileExtension = fileName.includes('.') ? fileName.split('.').pop().toLowerCase().trim() : '';
-    const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'];
-    const textExtensions = ['txt', 'md', 'json', 'js', 'jsx', 'html', 'css', 'xml', 'csv', 'log', 'conf', 'ini'];
-    
-    // More robust detection - also check if content looks like text
-    const isImage = imageExtensions.includes(fileExtension) || (theFile.content && theFile.content.startsWith('data:image/'));
-    const isTextFile = textExtensions.includes(fileExtension) || 
-                       (theFile.content && !theFile.content.startsWith('data:') && theFile.type === 'file');
-    
-    // Check if user can edit (owner or write permission)
-    const canEdit = userPermission === 'owner' || userPermission === 'write';
-    const canDelete = userPermission === 'owner';
 
     return (
         <div className="page-container" style={{ padding: '20px' }}>
@@ -169,102 +97,25 @@ const FileViewer = () => {
             <hr />
             
             <h1 style={{ color: '#1a73e8' }}>{theFile.name}</h1>
-            
-            {/* Permission indicator */}
-            {userPermission === 'read' && (
-                <div style={{ padding: '8px 12px', backgroundColor: '#e8f0fe', border: '1px solid #1a73e8', borderRadius: '4px', marginBottom: '10px' }}>
-                    <span style={{ color: '#1a73e8', fontSize: '14px' }}>📖 View-only (You have read-only access)</span>
-                </div>
-            )}
 
-            <div style={{ margin: '20px 0', backgroundColor: '#f5f5f5', padding: '20px', minHeight: '400px' }}>
-                {/* Show image for image files */}
-                {isImage ? (
-                    <div style={{
-                        maxWidth: '850px',
-                        margin: '0 auto',
-                        backgroundColor: 'white',
-                        boxShadow: '0 0 5px rgba(0,0,0,0.1)',
-                        padding: '20px',
-                        textAlign: 'center'
-                    }}>
-                        <img 
-                            src={theFile.content} 
-                            alt="file" 
-                            style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }} 
-                        />
-                    </div>
-                ) : isTextFile ? (
-                    /* Show textarea for text files - DEFAULT IS READ-ONLY VIEW FOR EVERYONE */
-                    <div>
-                        {!isEditing ? (
-                            /* Read-only DOCUMENT VIEWER - like Google Docs viewer */
-                            <div style={{ 
-                                width: '100%',
-                                maxWidth: '850px',
-                                margin: '0 auto',
-                                backgroundColor: 'white',
-                                boxShadow: '0 0 5px rgba(0,0,0,0.1)',
-                                minHeight: '400px'
-                            }}>
-                                <div style={{
-                                    padding: '40px 60px',
-                                    fontFamily: 'Arial, sans-serif',
-                                    fontSize: '14px',
-                                    lineHeight: '1.6',
-                                    color: '#202124',
-                                    whiteSpace: 'pre-wrap',
-                                    wordWrap: 'break-word',
-                                    overflowY: 'auto',
-                                    maxHeight: '70vh'
-                                }}>
-                                    {textBody}
-                                </div>
-                            </div>
-                        ) : (
-                            /* Editable view - only shown when Edit button clicked */
-                            <>
-                                <textarea 
-                                    value={textBody} 
-                                    onChange={(e) => setTextBody(e.target.value)} 
-                                    rows="20" 
-                                    style={{ width: '100%', border: '1px solid #ccc', fontFamily: 'monospace', fontSize: '14px', padding: '10px' }}
-                                />
-                                <div style={{ marginTop: '10px', display: 'flex', gap: '10px' }}>
-                                    <button 
-                                        onClick={handleSave} 
-                                        style={{ backgroundColor: 'green', color: 'white', padding: '10px 20px', border: 'none', cursor: 'pointer', borderRadius: '4px' }}
-                                    >
-                                        Save Changes
-                                    </button>
-                                    <button 
-                                        onClick={() => {
-                                            setTextBody(theFile.content || '');
-                                            setIsEditing(false);
-                                        }} 
-                                        style={{ backgroundColor: 'gray', color: 'white', padding: '10px 20px', border: 'none', cursor: 'pointer', borderRadius: '4px' }}
-                                    >
-                                        Cancel
-                                    </button>
-                                </div>
-                            </>
-                        )}
-                        {canEdit && !isEditing && (
-                            <div style={{ textAlign: 'center', marginTop: '20px' }}>
-                                <button 
-                                    onClick={() => setIsEditing(true)} 
-                                    style={{ backgroundColor: '#1a73e8', color: 'white', padding: '10px 20px', border: 'none', cursor: 'pointer', borderRadius: '4px' }}
-                                >
-                                    ✏️ Edit File
-                                </button>
-                            </div>
-                        )}
-                    </div>
+            <div style={{ margin: '20px 0', border: '1px solid gray', padding: '10px' }}>
+                {theFile.type === 'image' ? (
+                    <img 
+                        src={theFile.content} 
+                        alt="file" 
+                        style={{ maxWidth: '100%', display: 'block', margin: 'auto' }} 
+                    />
                 ) : (
-                    /* For other files, show download message */
-                    <div style={{ textAlign: 'center', padding: '40px' }}>
-                        <p style={{ fontSize: '18px', color: '#5f6368' }}>This file type cannot be previewed.</p>
-                        <p style={{ fontSize: '14px', color: '#5f6368' }}>Use the Download button below to view the file.</p>
+                    <div>
+                        <textarea 
+                            value={textBody} 
+                            onChange={(e) => setTextBody(e.target.value)} 
+                            rows="20" 
+                            style={{ width: '100%', border: '1px solid #ccc' }}
+                        />
+                        <button onClick={handleSave} style={{ marginTop: '10px', backgroundColor: 'green', color: 'white' }}>
+                            Save Text Changes
+                        </button>
                     </div>
                 )}
             </div>
@@ -273,15 +124,25 @@ const FileViewer = () => {
                 <button onClick={downloadMe} style={{ padding: '10px' }}>
                     Download Now
                 </button>
-                {canDelete && (
-                    <button 
-                        onClick={deleteMe} 
-                        style={{ padding: '10px', backgroundColor: 'red', color: 'white', border: 'none' }}
-                    >
-                        Delete File
-                    </button>
-                )}
+                {/* calling the modal trigger instead of deleteMe */}
+                <button 
+                    onClick={handleDeleteClick} 
+                    style={{ padding: '10px', backgroundColor: 'red', color: 'white', border: 'none' }}
+                >
+                    Delete File
+                </button>
             </div>
+
+            {/* here is our reusable modal for SCRUM-126 */}
+            <Modal 
+                isOpen={isModalOpen}
+                title="Are you sure?"
+                onClose={() => setIsModalOpen(false)}
+                onConfirm={confirmTheDelete}
+                confirmText="Yes, Delete"
+            >
+                <p>Do you really want to delete <b>{theFile.name}</b>? you can't get it back later.</p>
+            </Modal>
         </div>
     );
 };
