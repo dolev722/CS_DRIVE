@@ -11,6 +11,11 @@ const getPermissionsByFileId = (fileId) => {
     return permissions.filter(p => p.fileId === fileId);
 };
 
+// get all permissions for a user (files shared with them)
+const getPermissionsByUserId = (userId) => {
+    return permissions.filter(p => p.userId === userId);
+};
+
 // get permission by id
 const getPermissionById = (permissionId) => {
     return permissions.find(p => p.id === permissionId) || null;
@@ -68,6 +73,7 @@ const resetStorage = () => {
 
 module.exports = {
     getPermissionsByFileId,
+    getPermissionsByUserId,
     getPermissionById,
     hasExistingPermission,
     createPermission,

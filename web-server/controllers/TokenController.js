@@ -39,6 +39,13 @@ exports.login = (req, res) => {
     };
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '24h' });
     
-    // return the token
-    res.status(200).json({ token });
+    // return the token and user data (without password)
+    res.status(200).json({ 
+        token,
+        user: {
+            id: user.id,
+            email: user.email,
+            name: user.name
+        }
+    });
 };

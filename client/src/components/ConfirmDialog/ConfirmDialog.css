@@ -1,0 +1,12 @@
+/* ConfirmDialog uses styles from FileBrowser.css */
+/* This file exists for organizational purposes */
+
+/* Additional button style for dangerous actions */
+.btn-danger {
+  background: #d93025;
+  color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #b31412;
+}

@@ -1,72 +1,87 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import FileItem from '../components/FileBrowser/FileItem';
 
-// shared files page - show things people sent to me
 const SharedFiles = () => {
-  // list for the files from server
-  const [mySharedStuff, setMySharedStuff] = useState([]);
-  const [isWait, setIsWait] = useState(true);
+  const { token, user } = useAuth();
+  const navigate = useNavigate();
+  const [files, setFiles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    // i need to get the shared files from the database
-    const getSharedData = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        // sending request to the shared files endpoint
-        const response = await fetch('/api/files/shared', {
-          headers: {
-            'Authorization': 'Bearer ' + token
-          }
-        });
-        
-        if (response.ok) {
-          const result = await response.json();
-          setMySharedStuff(result); // put the data in state
-        } else {
-          console.log("server return error for shared");
-        }
-      } catch (e) {
-        console.log("fetch shared fail!", e);
-      } finally {
-        setIsWait(false); // stop the loading text
-      }
-    };
-
-    getSharedData();
+    fetchSharedFiles();
   }, []);
 
-  return (
-    <div className="page-container" style={{ padding: '20px' }}>
-      <h1>shared with me</h1>
-      <p style={{ color: '#555' }}>here you can see files your friends share with you</p>
-      <div style={{ height: '2px', backgroundColor: '#4285F4', width: '50px', marginBottom: '20px' }}></div>
+  const fetchSharedFiles = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const response = await fetch('http://localhost:3000/api/files/shared', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'X-User-Id': user.id
+        }
+      });
 
-      {isWait && <p>Wait a moment, loading shared stuff...</p>}
+      if (!response.ok) {
+        throw new Error('Failed to fetch shared files');
+      }
 
-      {!isWait && mySharedStuff.length === 0 && (
-        <p style={{ marginTop: '30px', fontStyle: 'italic' }}>No files shared with you yet :(</p>
-      )}
+      const data = await response.json();
+      setFiles(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      <div className="list-wrapper">
-        {!isWait && mySharedStuff.map((item) => {
-          return (
-            <div key={item.id} style={{ marginBottom: '10px', padding: '15px', border: '1px solid #ddd', borderRadius: '5px' }}>
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <span style={{ fontSize: '20px', marginRight: '12px' }}>📂</span>
-                <div>
-                  {/* use Link to go to viewer like we did in search */}
-                  <Link to={`/files/${item.id}`} style={{ fontWeight: '600', textDecoration: 'none', color: '#1a73e8' }}>
-                    {item.name}
-                  </Link>
-                  <div style={{ fontSize: '11px', color: '#888', marginTop: '4px' }}>
-                    Sent by: {item.ownerEmail} | {item.type} file
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+  const handleFileClick = (file) => {
+    navigate(`/files/${file.id}`);
+  };
+
+  if (loading) {
+    return (
+      <div className="page-container">
+        <h1>Shared With Me</h1>
+        <p>Loading shared files...</p>
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="page-container">
+        <h1>Shared With Me</h1>
+        <p className="error">Error: {error}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page-container">
+      <h1>Shared With Me</h1>
+      <p className="subtitle">Files that others have shared with you</p>
+      
+      {files.length === 0 ? (
+        <div className="empty-state">
+          <p>No shared files yet</p>
+          <p>When someone shares a file with you, it will appear here</p>
+        </div>
+      ) : (
+        <div className="files-grid">
+          {files.map(file => (
+            <FileItem
+              key={file.id}
+              file={file}
+              onClick={() => handleFileClick(file)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

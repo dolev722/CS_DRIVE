@@ -10,6 +10,7 @@ import Home from './pages/Home';
 import SharedFiles from './pages/SharedFiles';
 import Trash from './pages/Trash';
 import SearchResults from './pages/SearchResults';
+import FileOrFolderRouter from './components/FileOrFolderRouter';
 
 function App() {
   return (
@@ -72,7 +73,7 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <Layout>
-                      <div>file viewer page (todo)</div>
+                      <FileOrFolderRouter />
                     </Layout>
                   </ProtectedRoute>
                 } 
