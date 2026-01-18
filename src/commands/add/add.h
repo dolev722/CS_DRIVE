@@ -13,6 +13,9 @@ class Add : public ICommand {
         StringWriter writer;
         std::shared_ptr<filemanager> fm;
 
+        // decode base64 encoded content
+        std::string decodeBase64(const std::string& encoded);
+        
         // compress text using RLE algorithm, single digit-letter pairs
         std::string compressRLE(const std::string& input);
     
