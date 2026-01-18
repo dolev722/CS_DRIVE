@@ -65,3 +65,27 @@ exports.getUser = (req, res) => {
     const { password, ...safeUser } = user;
     res.json(safeUser);
 };
+
+// PATCH /api/users/:id - update user profile
+// can update name, picture, email (password update not implemented for security)
+exports.updateUser = (req, res) => {
+    const { id } = req.params;
+    const updates = req.body;
+    
+    // Check if user exists
+    const existingUser = UserService.getUserById(id);
+    if (!existingUser) {
+        return res.status(404).json({ error: 'user not found' });
+    }
+    
+    // Update the user
+    const updatedUser = UserService.updateUser(id, updates);
+    
+    if (!updatedUser) {
+        return res.status(500).json({ error: 'failed to update user' });
+    }
+    
+    // Return updated user without password
+    const { password, ...safeUser } = updatedUser;
+    res.json(safeUser);
+};

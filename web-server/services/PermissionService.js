@@ -66,6 +66,17 @@ const userHasPermission = (fileId, userId) => {
     return permissions.some(p => p.fileId === fileId && p.userId === userId);
 };
 
+// check if user has write permission on file
+const userHasWritePermission = (fileId, userId) => {
+    const perm = permissions.find(p => p.fileId === fileId && p.userId === userId);
+    return perm && perm.permission === 'write';
+};
+
+// get user's specific permission for a file (returns the permission object or null)
+const getUserPermissionForFile = (fileId, userId) => {
+    return permissions.find(p => p.fileId === fileId && p.userId === userId) || null;
+};
+
 // reset storage (for tests)
 const resetStorage = () => {
     permissions = [];
@@ -81,5 +92,7 @@ module.exports = {
     deletePermission,
     deletePermissionsByFileId,
     userHasPermission,
+    userHasWritePermission,
+    getUserPermissionForFile,
     resetStorage
 };

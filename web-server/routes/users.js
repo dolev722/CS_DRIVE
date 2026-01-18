@@ -12,4 +12,7 @@ router.get('/', requireAuth, UserController.getUserByEmail);
 // GET /api/users/:id - get user profile (requires auth)
 router.get('/:id', requireAuth, UserController.getUser);
 
+// PATCH /api/users/:id - update user profile (requires auth)
+router.patch('/:id', requireAuth, UserController.updateUser);
+
 module.exports = router;

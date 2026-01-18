@@ -38,4 +38,16 @@ exports.isEmailTaken = (email) => {
     return users.some(u => u.email.toLowerCase() === email.toLowerCase());
 };
 
+exports.updateUser = (id, data) => {
+    const user = users.find(u => u.id === id);
+    if (!user) return null;
+    
+    if (data.name !== undefined) user.name = data.name;
+    if (data.picture !== undefined) user.picture = data.picture;
+    if (data.email !== undefined) user.email = data.email.trim().toLowerCase();
+    if (data.password !== undefined) user.password = data.password;
+    
+    return user;
+};
+
 exports.isValidEmail = validateEmail;

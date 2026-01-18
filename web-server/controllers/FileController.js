@@ -28,7 +28,6 @@ exports.listFiles = async (req, res) => {
 };
 
 // POST /api/files
-// POST /api/files
 exports.createFile = async (req, res) => {
     try {
         const userId = req.header('X-User-Id'); 
@@ -41,7 +40,7 @@ exports.createFile = async (req, res) => {
             name, type, content, parentId, ownerId: userId
         });
         res.setHeader('Location', `/api/files/${newFile.id}`); 
-        return res.status(201).send(); 
+        return res.status(201).json(newFile); 
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }
@@ -72,18 +71,38 @@ exports.getFile = async (req, res) => {
 // Yuval section - implemented
 // =========================
 
-// PATCH /api/files/:id - update file name or move to different folder
+// PATCH /api/files/:id - update file name, content, or move to different folder
 exports.updateFile = async (req, res) => {
-    const { name, parentId } = req.body;
+    const { name, parentId, content } = req.body;
     
     // check if any update data provided
-    if (!name && parentId === undefined) {
+    if (!name && parentId === undefined && content === undefined) {
         return res.status(400).json({ error: 'no update data provided' });
     }
     
     try {
-        const file = await FileService.updateFile(req.params.id, { name, parentId });
+        const userId = req.header('X-User-Id');
+        const file = await FileService.getFileById(req.params.id);
+        
         if (!file) {
+            return res.status(404).json({ error: 'file not found' });
+        }
+        
+        // Check if user has permission to update (owner OR write permission)
+        const isOwner = file.ownerId === userId;
+        const hasWritePermission = PermissionService.userHasWritePermission(req.params.id, userId);
+        
+        if (!isOwner && !hasWritePermission) {
+            return res.status(403).json({ error: 'access denied - you need write permission to update this file' });
+        }
+        
+        const updateData = {};
+        if (name !== undefined) updateData.name = name;
+        if (parentId !== undefined) updateData.parentId = parentId;
+        if (content !== undefined) updateData.content = content;
+        
+        const updatedFile = await FileService.updateFile(req.params.id, updateData);
+        if (!updatedFile) {
             return res.status(404).json({ error: 'file not found' });
         }
         res.status(204).send();
@@ -158,13 +177,28 @@ exports.getPermissions = async (req, res) => {
             return res.status(404).json({ error: 'file not found' });
         }
         
-        // only owner can view permissions
-        if (file.ownerId !== userId) {
+        const isOwner = file.ownerId === userId;
+        
+        // If user is owner, return all permissions
+        if (isOwner) {
+            const permissions = PermissionService.getPermissionsByFileId(id);
+            return res.status(200).json(permissions);
+        }
+        
+        // If user is NOT owner, check for THEIR permission (direct or inherited)
+        let userPermission = PermissionService.getUserPermissionForFile(id, userId);
+        
+        // If no direct permission, check if parent folder has permission (inheritance)
+        if (!userPermission && file.parentId) {
+            userPermission = PermissionService.getUserPermissionForFile(file.parentId, userId);
+        }
+        
+        if (!userPermission) {
             return res.status(403).json({ error: 'access denied' });
         }
         
-        const permissions = PermissionService.getPermissionsByFileId(id);
-        res.status(200).json(permissions);
+        // Return array with just their permission
+        res.status(200).json([userPermission]);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -207,6 +241,34 @@ exports.createPermission = async (req, res) => {
             userId: targetUserId,
             permission
         });
+        
+        // If sharing a folder, recursively share all children with same permission
+        if (file.type === 'folder') {
+            console.log(`[PROPAGATE] Sharing folder ${file.name} with user ${targetUserId}, permission: ${permission}`);
+            const allFiles = FileService.getAllFiles(undefined);
+            const propagatePermissions = (parentId) => {
+                const children = allFiles.filter(f => f.parentId === parentId && !f.deleted);
+                console.log(`[PROPAGATE] Found ${children.length} children for parent ${parentId}`);
+                children.forEach(child => {
+                    // Only add permission if user doesn't already have one
+                    if (!PermissionService.hasExistingPermission(child.id, targetUserId)) {
+                        console.log(`[PROPAGATE] Creating ${permission} permission for child: ${child.name} (${child.id})`);
+                        PermissionService.createPermission({
+                            fileId: child.id,
+                            userId: targetUserId,
+                            permission
+                        });
+                    } else {
+                        console.log(`[PROPAGATE] SKIPPED (already exists): ${child.name}`);
+                    }
+                    // Recursively propagate to subfolders
+                    if (child.type === 'folder') {
+                        propagatePermissions(child.id);
+                    }
+                });
+            };
+            propagatePermissions(id);
+        }
         
         res.setHeader('Location', `/api/files/${id}/permissions/${newPerm.id}`);
         res.status(201).send();
